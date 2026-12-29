@@ -67,6 +67,23 @@ const SECTIONS = {
       "Note renewal requirements",
     ],
   },
+  portfolio: {
+    label: "My Portfolio",
+    subtitle: "Document your projects, research, extracurriculars, past internships, and accomplishments — so they're ready when college applications ask.",
+    nameLabel: "Title",
+    namePlaceholder: "e.g. Robotics club — regional finalist",
+    detailLabel: "Organization / role",
+    detailPlaceholder: "e.g. Lincoln High Robotics, Team Captain",
+    addLabel: "+ Add portfolio item",
+    dateLabel: "Date",
+    statusLabel: "Category",
+    linkLabel: "Link (paper, project page, certificate, etc.)",
+    notesLabel: "Description — what you did and what you achieved",
+    notesHint: "Sticky notes for your portfolio — achievements to write up, photos to find, people to ask for proof.",
+    statuses: ["Project", "Research Paper", "Extracurricular", "Past Internship", "Award / Accomplishment", "Volunteering", "Other"],
+    starterChecklist: [],
+    isPortfolio: true,
+  },
 };
 
 const NOTE_COLORS = ["yellow", "pink", "blue", "green", "purple"];
@@ -77,8 +94,8 @@ let currentSection = "college";
 
 function emptyState() {
   return {
-    entries: { college: [], internship: [], aid: [] },
-    notes: { college: [], internship: [], aid: [] },
+    entries: { college: [], internship: [], aid: [], portfolio: [] },
+    notes: { college: [], internship: [], aid: [], portfolio: [] },
   };
 }
 
@@ -99,7 +116,11 @@ function load() {
 }
 
 function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    alert("Storage is full — try removing a portfolio photo or exporting your data as a backup.");
+  }
 }
 
 function uid() {
@@ -158,7 +179,7 @@ function renderDashboard() {
   document.getElementById("notesTabCount").textContent =
     state.notes[currentSection].length;
 
-  const all = Object.values(state.entries).flat();
+  const all = ["college", "internship", "aid"].flatMap((k) => state.entries[k]);
   document.getElementById("statTotal").textContent = all.length;
 
   const upcoming = all
@@ -195,15 +216,19 @@ function visibleEntries() {
       return (checklistProgress(b)?.pct ?? -1) - (checklistProgress(a)?.pct ?? -1);
     }
     // deadline: soonest first, no deadline last
+    // (portfolio dates: most recent first)
     if (!a.deadline && !b.deadline) return a.name.localeCompare(b.name);
     if (!a.deadline) return 1;
     if (!b.deadline) return -1;
-    return a.deadline.localeCompare(b.deadline);
+    return currentSection === "portfolio"
+      ? b.deadline.localeCompare(a.deadline)
+      : a.deadline.localeCompare(b.deadline);
   });
   return list;
 }
 
 function renderEntries() {
+  els.entries.classList.toggle("portfolio-grid", currentSection === "portfolio");
   const list = visibleEntries();
   els.empty.hidden = state.entries[currentSection].length > 0;
   els.entries.innerHTML = list.map(entryHtml).join("");
@@ -213,7 +238,12 @@ function renderEntries() {
 }
 
 function entryHtml(entry) {
-  const info = deadlineInfo(entry.deadline);
+  const isPortfolio = currentSection === "portfolio";
+  const info = isPortfolio ? null : deadlineInfo(entry.deadline);
+  const plainDate = isPortfolio && entry.deadline
+    ? new Date(entry.deadline + "T00:00:00").toLocaleDateString(undefined,
+        { month: "short", day: "numeric", year: "numeric" })
+    : null;
   const progress = checklistProgress(entry);
   const checklist = entry.checklist.map((item) => `
     <li class="${item.done ? "done" : ""}">
@@ -224,6 +254,7 @@ function entryHtml(entry) {
 
   return `
   <article class="entry">
+    ${entry.image ? `<img class="entry-photo" src="${entry.image}" alt="Photo for ${escapeHtml(entry.name)}" />` : ""}
     <div class="entry-head">
       <div>
         <h3>${escapeHtml(entry.name)}</h3>
@@ -237,9 +268,11 @@ function entryHtml(entry) {
     <div class="meta">
       <span class="badge">${escapeHtml(entry.status)}</span>
       ${info ? `<span class="deadline ${info.cls}">${info.text}</span>` : ""}
+      ${plainDate ? `<span class="deadline">📅 ${plainDate}</span>` : ""}
       ${entry.link ? `<a href="${escapeHtml(entry.link)}" target="_blank" rel="noopener">Open link ↗</a>` : ""}
     </div>
     ${entry.notes ? `<p class="notes-text">${escapeHtml(entry.notes)}</p>` : ""}
+    ${isPortfolio ? "" : `
     ${progress ? `
       <div class="progress"><div style="width:${progress.pct}%"></div></div>
       <span class="progress-label">Checklist: ${progress.done}/${progress.total} done (${progress.pct}%)</span>` : ""}
@@ -247,7 +280,7 @@ function entryHtml(entry) {
     <form class="add-item" data-add-item="${entry.id}">
       <input name="text" placeholder="Add a checklist item…" aria-label="New checklist item" />
       <button class="btn btn-small" type="submit">Add</button>
-    </form>
+    </form>`}
   </article>`;
 }
 
@@ -279,7 +312,7 @@ function setSection(section) {
   document.title = `${SECTIONS[section].label} — Application HQ`;
   els.addEntryBtn.textContent = SECTIONS[section].addLabel;
   els.statusFilter.innerHTML =
-    `<option value="">All statuses</option>` +
+    `<option value="">${SECTIONS[section].isPortfolio ? "All categories" : "All statuses"}</option>` +
     SECTIONS[section].statuses.map((s) => `<option>${escapeHtml(s)}</option>`).join("");
   els.search.value = "";
   render();
@@ -288,6 +321,25 @@ function setSection(section) {
 document.querySelectorAll(".nav-item").forEach((item) => {
   item.addEventListener("click", () => setSection(item.dataset.section));
 });
+
+/* ---------- collapsible sidebar ---------- */
+
+const SIDEBAR_KEY = "application-hq-sidebar-collapsed";
+const appShell = document.querySelector(".app-shell");
+const sidebarToggle = document.getElementById("sidebarToggle");
+
+function setSidebarCollapsed(collapsed) {
+  appShell.classList.toggle("sidebar-collapsed", collapsed);
+  sidebarToggle.textContent = collapsed ? "▶" : "◀";
+  sidebarToggle.title = collapsed ? "Expand menu" : "Collapse menu";
+  sidebarToggle.setAttribute("aria-label", sidebarToggle.title);
+  sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+  try { localStorage.setItem(SIDEBAR_KEY, collapsed ? "1" : "0"); } catch {}
+}
+
+sidebarToggle.addEventListener("click", () =>
+  setSidebarCollapsed(!appShell.classList.contains("sidebar-collapsed")));
+setSidebarCollapsed(localStorage.getItem(SIDEBAR_KEY) === "1");
 
 /* ---------- sticky notes drawer ---------- */
 
@@ -318,6 +370,50 @@ els.sort.addEventListener("change", renderEntries);
 
 const dialog = document.getElementById("entryDialog");
 const form = document.getElementById("entryForm");
+let pendingImage = "";
+
+function updateImagePreview() {
+  const preview = document.getElementById("fImagePreview");
+  preview.src = pendingImage || "";
+  preview.hidden = !pendingImage;
+  document.getElementById("removeImageBtn").hidden = !pendingImage;
+}
+
+/* Shrink uploaded photos before storing so localStorage doesn't fill up. */
+function readImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 900;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+document.getElementById("fImage").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    pendingImage = await readImageFile(file);
+    updateImagePreview();
+  } catch {
+    alert("That image couldn't be loaded. Try a JPG or PNG photo.");
+  }
+});
+document.getElementById("removeImageBtn").addEventListener("click", () => {
+  pendingImage = "";
+  document.getElementById("fImage").value = "";
+  updateImagePreview();
+});
 
 function openEntryDialog(entry) {
   const cfg = SECTIONS[currentSection];
@@ -329,7 +425,17 @@ function openEntryDialog(entry) {
   document.getElementById("fDetail").placeholder = cfg.detailPlaceholder;
   document.getElementById("fStatus").innerHTML =
     cfg.statuses.map((s) => `<option>${escapeHtml(s)}</option>`).join("");
-  document.getElementById("starterRow").style.display = entry ? "none" : "";
+  document.getElementById("fDateLabel").textContent = cfg.dateLabel ?? "Deadline";
+  document.getElementById("fStatusLabel").textContent = cfg.statusLabel ?? "Status";
+  document.getElementById("fLinkLabel").textContent =
+    cfg.linkLabel ?? "Link (application portal, posting, etc.)";
+  document.getElementById("fNotesLabel").textContent = cfg.notesLabel ?? "Notes";
+  document.getElementById("imageRow").style.display = cfg.isPortfolio ? "" : "none";
+  document.getElementById("starterRow").style.display =
+    entry || cfg.isPortfolio ? "none" : "";
+  pendingImage = entry?.image ?? "";
+  updateImagePreview();
+  document.getElementById("fImage").value = "";
 
   document.getElementById("fId").value = entry?.id ?? "";
   document.getElementById("fName").value = entry?.name ?? "";
@@ -355,6 +461,7 @@ form.addEventListener("submit", (event) => {
     status: document.getElementById("fStatus").value,
     link: document.getElementById("fLink").value.trim(),
     notes: document.getElementById("fNotes").value.trim(),
+    image: SECTIONS[currentSection].isPortfolio ? pendingImage : "",
   };
   if (!values.name) return;
 
@@ -464,6 +571,15 @@ document.getElementById("sampleBtn")?.addEventListener("click", () => {
     mk("aid", "FAFSA", "Federal student aid", inDays(30), "In progress", 2),
     mk("aid", "Local Rotary Scholarship", "$2,500 scholarship", inDays(60), "Researching", 0),
   );
+  state.entries.portfolio.push(
+    { id: uid(), name: "Robotics club — regional finalist", detail: "Lincoln High Robotics, Team Captain",
+      deadline: inDays(-40), status: "Extracurricular", link: "", image: "",
+      notes: "Led a team of 12; robot placed 2nd of 38 teams.", checklist: [] },
+    { id: uid(), name: "Water quality in local streams", detail: "Independent research, science fair",
+      deadline: inDays(-90), status: "Research Paper", link: "", image: "",
+      notes: "Collected samples from 6 sites over 3 months; presented findings at the county science fair.", checklist: [] },
+  );
+  state.notes.portfolio.push({ id: uid(), text: "Find the robotics trophy photo to upload here.", color: "green" });
   state.notes.college.push({ id: uid(), text: "Ask Ms. Lee for a recommendation letter this week!", color: "yellow" });
   state.notes.aid.push({ id: uid(), text: "Gather tax forms before starting FAFSA.", color: "pink" });
   save();
