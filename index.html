@@ -7,67 +7,109 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <h1>Application HQ</h1>
-      <p class="tagline">Your database for college applications, internships, and financial aid.</p>
-    </div>
-    <div class="topbar-actions">
-      <button id="exportBtn" class="btn btn-ghost" type="button">Export data</button>
-      <label class="btn btn-ghost file-label">
-        Import data
-        <input id="importInput" type="file" accept="application/json" hidden />
-      </label>
-    </div>
-  </header>
-
-  <section class="dashboard" aria-label="Overview">
-    <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Applications tracked</span></div>
-    <div class="stat"><span class="stat-num" id="statDueSoon">0</span><span class="stat-label">Due in next 14 days</span></div>
-    <div class="stat"><span class="stat-num" id="statChecklist">0%</span><span class="stat-label">Checklist items done</span></div>
-    <div class="stat next-deadline"><span class="stat-label">Next deadline</span><span id="statNext">—</span></div>
-  </section>
-
-  <nav class="tabs" role="tablist" aria-label="Sections">
-    <button class="tab active" data-section="college" role="tab" type="button">🎓 College Applications</button>
-    <button class="tab" data-section="internship" role="tab" type="button">💼 Internship Applications</button>
-    <button class="tab" data-section="aid" role="tab" type="button">💰 Financial Aid</button>
-  </nav>
-
-  <main>
-    <section class="toolbar">
-      <input id="searchInput" type="search" placeholder="Search this section…" aria-label="Search this section" />
-      <select id="statusFilter" aria-label="Filter by status">
-        <option value="">All statuses</option>
-      </select>
-      <select id="sortSelect" aria-label="Sort applications">
-        <option value="deadline">Sort: deadline (soonest)</option>
-        <option value="name">Sort: name (A–Z)</option>
-        <option value="progress">Sort: checklist progress</option>
-      </select>
-      <button id="addEntryBtn" class="btn btn-primary" type="button">+ Add application</button>
-    </section>
-
-    <div class="layout">
-      <section aria-label="Applications">
-        <div id="entries" class="entries"></div>
-        <div id="emptyState" class="empty" hidden>
-          <p><strong>Nothing here yet.</strong></p>
-          <p>Add your first application, or load sample data to see how it works.</p>
-          <button id="sampleBtn" class="btn" type="button">Load sample data</button>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🎓</span>
+        <div>
+          <strong>Application HQ</strong>
+          <small>College · Internships · Aid</small>
         </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Pages">
+        <p class="side-nav-label">Pages</p>
+        <button class="nav-item active" data-section="college" type="button">
+          <span class="nav-icon" aria-hidden="true">🎓</span>
+          <span class="nav-text">College Applications</span>
+          <span class="nav-count" data-count="college">0</span>
+        </button>
+        <button class="nav-item" data-section="internship" type="button">
+          <span class="nav-icon" aria-hidden="true">💼</span>
+          <span class="nav-text">Internship Applications</span>
+          <span class="nav-count" data-count="internship">0</span>
+        </button>
+        <button class="nav-item" data-section="aid" type="button">
+          <span class="nav-icon" aria-hidden="true">💰</span>
+          <span class="nav-text">Financial Aid</span>
+          <span class="nav-count" data-count="aid">0</span>
+        </button>
+      </nav>
+
+      <p class="sidebar-foot">
+        Each page is its own database. Pick a page to see only that
+        section's applications, checklists, and sticky notes.
+      </p>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">College Applications</h1>
+          <p class="tagline" id="pageSubtitle"></p>
+        </div>
+        <div class="topbar-actions">
+          <button id="exportBtn" class="btn btn-ghost" type="button">Export data</button>
+          <label class="btn btn-ghost file-label">
+            Import data
+            <input id="importInput" type="file" accept="application/json" hidden />
+          </label>
+        </div>
+      </header>
+
+      <section class="dashboard" aria-label="Overview">
+        <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Applications tracked</span></div>
+        <div class="stat"><span class="stat-num" id="statDueSoon">0</span><span class="stat-label">Due in next 14 days</span></div>
+        <div class="stat"><span class="stat-num" id="statChecklist">0%</span><span class="stat-label">Checklist items done</span></div>
+        <div class="stat next-deadline"><span class="stat-label">Next deadline</span><span id="statNext">—</span></div>
       </section>
 
-      <aside class="notes-board" aria-label="Sticky notes">
-        <div class="notes-head">
-          <h2>📌 Sticky notes</h2>
-          <button id="addNoteBtn" class="btn btn-small" type="button">+ Note</button>
-        </div>
-        <p class="notes-hint" id="notesHint"></p>
-        <div id="notes" class="notes"></div>
-      </aside>
+      <main>
+        <section class="toolbar">
+          <input id="searchInput" type="search" placeholder="Search this page…" aria-label="Search this page" />
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="">All statuses</option>
+          </select>
+          <select id="sortSelect" aria-label="Sort applications">
+            <option value="deadline">Sort: deadline (soonest)</option>
+            <option value="name">Sort: name (A–Z)</option>
+            <option value="progress">Sort: checklist progress</option>
+          </select>
+          <button id="addEntryBtn" class="btn btn-primary" type="button">+ Add application</button>
+        </section>
+
+        <section aria-label="Applications">
+          <div id="entries" class="entries"></div>
+          <div id="emptyState" class="empty" hidden>
+            <p><strong>Nothing here yet.</strong></p>
+            <p>Add your first application, or load sample data to see how it works.</p>
+            <button id="sampleBtn" class="btn" type="button">Load sample data</button>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <p>Data is saved in your browser (localStorage). Use Export to back it up or move it to another device.</p>
+      </footer>
     </div>
-  </main>
+  </div>
+
+  <!-- Sticky notes: slide-out tab + drawer on the right -->
+  <button id="notesTab" class="notes-tab" type="button" aria-haspopup="true" aria-controls="notesDrawer" aria-expanded="false">
+    📌 Sticky notes <span class="notes-tab-count" id="notesTabCount">0</span>
+  </button>
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="notesDrawer" class="notes-drawer" aria-label="Sticky notes" aria-hidden="true">
+    <div class="notes-head">
+      <h2>📌 Sticky notes</h2>
+      <div class="notes-head-actions">
+        <button id="addNoteBtn" class="btn btn-small" type="button">+ Note</button>
+        <button id="closeNotesBtn" class="icon-btn" type="button" title="Close sticky notes" aria-label="Close sticky notes">✕</button>
+      </div>
+    </div>
+    <p class="notes-hint" id="notesHint"></p>
+    <div id="notes" class="notes"></div>
+  </aside>
 
   <dialog id="entryDialog">
     <form id="entryForm" method="dialog">
@@ -103,10 +145,6 @@
       </div>
     </form>
   </dialog>
-
-  <footer>
-    <p>Data is saved in your browser (localStorage). Use Export to back it up or move it to another device.</p>
-  </footer>
 
   <script src="app.js"></script>
 </body>

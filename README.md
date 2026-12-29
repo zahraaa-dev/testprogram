@@ -8,10 +8,14 @@ A basic program that acts as a personal database for:
 
 ## Features
 
-- **Three sections**, one tab each, with fields tailored to that section
-  (e.g. major for colleges, role for internships, amount/type for aid).
-- **Sticky notes** on every section — add notes, type in them, change
-  their color, delete them. Notes are saved per section.
+- **Sidebar menu with three pages** — College Applications, Internship
+  Applications, and Financial Aid. Each page is its own database, with
+  fields tailored to that section (e.g. major for colleges, role for
+  internships, amount/type for aid), and the sidebar shows how many
+  applications each page holds.
+- **Sticky notes slide-out tab** on the right edge of the screen — click
+  it and a drawer slides out where you can add notes, type in them,
+  change their color, and delete them. Notes are saved per page.
 - **Application checklists** — every application gets its own checklist.
   New applications can start with a starter checklist for their section;
   add your own items, check them off, and watch the progress bar.

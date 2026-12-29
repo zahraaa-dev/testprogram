@@ -8,6 +8,7 @@
 const SECTIONS = {
   college: {
     label: "College Applications",
+    subtitle: "Your college application database — schools, deadlines, essays, and checklists.",
     nameLabel: "College / university name",
     namePlaceholder: "e.g. State University",
     detailLabel: "Major / program",
@@ -28,6 +29,7 @@ const SECTIONS = {
   },
   internship: {
     label: "Internship Applications",
+    subtitle: "Your internship application database — companies, roles, deadlines, and checklists.",
     nameLabel: "Company / organization",
     namePlaceholder: "e.g. Acme Labs",
     detailLabel: "Role / position",
@@ -47,6 +49,7 @@ const SECTIONS = {
   },
   aid: {
     label: "Financial Aid",
+    subtitle: "Your financial aid database — FAFSA, scholarships, grants, and renewal dates.",
     nameLabel: "Program / scholarship name",
     namePlaceholder: "e.g. FAFSA, Local Rotary Scholarship",
     detailLabel: "Amount / type",
@@ -148,6 +151,13 @@ function render() {
 }
 
 function renderDashboard() {
+  for (const key of Object.keys(SECTIONS)) {
+    const badge = document.querySelector(`[data-count="${key}"]`);
+    if (badge) badge.textContent = state.entries[key].length;
+  }
+  document.getElementById("notesTabCount").textContent =
+    state.notes[currentSection].length;
+
   const all = Object.values(state.entries).flat();
   document.getElementById("statTotal").textContent = all.length;
 
@@ -243,6 +253,8 @@ function entryHtml(entry) {
 
 function renderNotes() {
   els.notesHint.textContent = SECTIONS[currentSection].notesHint;
+  document.getElementById("notesTabCount").textContent =
+    state.notes[currentSection].length;
   els.notes.innerHTML = state.notes[currentSection].map((note) => `
     <div class="sticky sticky-${note.color}">
       <textarea data-note="${note.id}" placeholder="Write a note…" aria-label="Sticky note">${escapeHtml(note.text)}</textarea>
@@ -257,9 +269,14 @@ function renderNotes() {
 
 function setSection(section) {
   currentSection = section;
-  document.querySelectorAll(".tab").forEach((tab) => {
-    tab.classList.toggle("active", tab.dataset.section === section);
+  document.querySelectorAll(".nav-item").forEach((item) => {
+    item.classList.toggle("active", item.dataset.section === section);
+    if (item.dataset.section === section) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
   });
+  document.getElementById("pageTitle").textContent = SECTIONS[section].label;
+  document.getElementById("pageSubtitle").textContent = SECTIONS[section].subtitle;
+  document.title = `${SECTIONS[section].label} — Application HQ`;
   els.addEntryBtn.textContent = SECTIONS[section].addLabel;
   els.statusFilter.innerHTML =
     `<option value="">All statuses</option>` +
@@ -268,8 +285,30 @@ function setSection(section) {
   render();
 }
 
-document.querySelectorAll(".tab").forEach((tab) => {
-  tab.addEventListener("click", () => setSection(tab.dataset.section));
+document.querySelectorAll(".nav-item").forEach((item) => {
+  item.addEventListener("click", () => setSection(item.dataset.section));
+});
+
+/* ---------- sticky notes drawer ---------- */
+
+const notesDrawer = document.getElementById("notesDrawer");
+const notesTab = document.getElementById("notesTab");
+const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+function setNotesOpen(open) {
+  notesDrawer.classList.toggle("open", open);
+  notesDrawer.setAttribute("aria-hidden", String(!open));
+  notesTab.setAttribute("aria-expanded", String(open));
+  drawerBackdrop.hidden = !open;
+  if (open) notesDrawer.querySelector("textarea")?.focus();
+}
+
+notesTab.addEventListener("click", () =>
+  setNotesOpen(!notesDrawer.classList.contains("open")));
+document.getElementById("closeNotesBtn").addEventListener("click", () => setNotesOpen(false));
+drawerBackdrop.addEventListener("click", () => setNotesOpen(false));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setNotesOpen(false);
 });
 els.search.addEventListener("input", renderEntries);
 els.statusFilter.addEventListener("change", renderEntries);
