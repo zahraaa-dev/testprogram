@@ -26,7 +26,9 @@ A basic program that acts as a personal database for:
   category to pull up exactly what an application asks for.
 - **Sticky notes slide-out tab** on the right edge of the screen — click
   it and a drawer slides out where you can add notes, type in them,
-  change their color, and delete them. Notes are saved per page.
+  change their color with preset swatches or a full RGB color wheel
+  (any color; text automatically switches dark/white for readability),
+  and delete them. Notes are saved per page.
 - **Application checklists** — every application gets its own checklist.
   New applications can start with a starter checklist for their section;
   add your own items, check them off, and watch the progress bar.
