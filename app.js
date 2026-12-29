@@ -86,7 +86,30 @@ const SECTIONS = {
   },
 };
 
-const NOTE_COLORS = ["yellow", "pink", "blue", "green", "purple"];
+/* Sticky-note colors are stored as hex values. The preset swatches are
+   quick picks; the color wheel (native color input) allows any RGB color.
+   Older notes saved with color names still work via LEGACY_NOTE_COLORS. */
+const NOTE_COLORS = [
+  "#fff3a6", "#ffd6e0", "#c9e4ff", "#cdf0cd", "#e4d6ff", "#ffe0b8",
+  "#ffc9c9", "#b8f1e8", "#d9f99d", "#fbcfe8", "#bfdbfe", "#e7e5e4",
+];
+const LEGACY_NOTE_COLORS = {
+  yellow: "#fff3a6", pink: "#ffd6e0", blue: "#c9e4ff",
+  green: "#cdf0cd", purple: "#e4d6ff",
+};
+let openPickerNoteId = null;
+
+function noteColorValue(note) {
+  if (/^#[0-9a-f]{6}$/i.test(note.color ?? "")) return note.color;
+  return LEGACY_NOTE_COLORS[note.color] ?? NOTE_COLORS[0];
+}
+
+/* Dark text on light notes, white text on dark custom colors. */
+function noteTextColor(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance > 0.55 ? "#1d2433" : "#ffffff";
+}
 const STORAGE_KEY = "application-hq-v1";
 
 let state = load();
@@ -288,14 +311,34 @@ function renderNotes() {
   els.notesHint.textContent = SECTIONS[currentSection].notesHint;
   document.getElementById("notesTabCount").textContent =
     state.notes[currentSection].length;
-  els.notes.innerHTML = state.notes[currentSection].map((note) => `
-    <div class="sticky sticky-${note.color}">
+  els.notes.innerHTML = state.notes[currentSection].map((note) => {
+    const color = noteColorValue(note);
+    const pickerOpen = openPickerNoteId === note.id;
+    return `
+    <div class="sticky" data-sticky="${note.id}"
+         style="background:${color};color:${noteTextColor(color)}">
       <textarea data-note="${note.id}" placeholder="Write a note…" aria-label="Sticky note">${escapeHtml(note.text)}</textarea>
       <div class="sticky-tools">
-        <button class="icon-btn" data-action="color-note" data-note="${note.id}" title="Change color" type="button">🎨</button>
+        <button class="icon-btn" data-action="color-note" data-note="${note.id}"
+                title="Pick a color" aria-expanded="${pickerOpen}" type="button">🎨</button>
         <button class="icon-btn" data-action="delete-note" data-note="${note.id}" title="Delete note" type="button">✕</button>
       </div>
-    </div>`).join("");
+      ${pickerOpen ? `
+      <div class="color-picker">
+        <div class="swatches">
+          ${NOTE_COLORS.map((c) => `
+            <button class="swatch ${c === color ? "selected" : ""}" type="button"
+                    data-action="pick-color" data-note="${note.id}" data-color="${c}"
+                    style="background:${c}" title="${c}" aria-label="Use color ${c}"></button>`).join("")}
+        </div>
+        <label class="color-wheel">
+          <input type="color" data-note-color="${note.id}" value="${color}"
+                 aria-label="Pick any color from the color wheel" />
+          <span>Color wheel — any RGB color</span>
+        </label>
+      </div>` : ""}
+    </div>`;
+  }).join("");
 }
 
 /* ---------- section switching ---------- */
@@ -499,8 +542,11 @@ document.addEventListener("click", (event) => {
     state.notes[currentSection] = state.notes[currentSection].filter((n) => n.id !== noteId);
   }
   if (action === "color-note") {
+    openPickerNoteId = openPickerNoteId === noteId ? null : noteId;
+  }
+  if (action === "pick-color") {
     const note = state.notes[currentSection].find((n) => n.id === noteId);
-    if (note) note.color = NOTE_COLORS[(NOTE_COLORS.indexOf(note.color) + 1) % NOTE_COLORS.length];
+    if (note) note.color = btn.dataset.color;
   }
   save();
   render();
@@ -529,6 +575,22 @@ document.addEventListener("submit", (event) => {
 
 /* sticky notes: save as you type, without re-rendering (keeps focus) */
 els.notes.addEventListener("input", (event) => {
+  const colorInput = event.target.closest("input[data-note-color]");
+  if (colorInput) {
+    const note = state.notes[currentSection].find(
+      (n) => n.id === colorInput.dataset.noteColor);
+    if (note) {
+      note.color = colorInput.value;
+      save();
+      // Update the note in place so the color wheel stays open while picking.
+      const sticky = els.notes.querySelector(`[data-sticky="${note.id}"]`);
+      if (sticky) {
+        sticky.style.background = note.color;
+        sticky.style.color = noteTextColor(note.color);
+      }
+    }
+    return;
+  }
   const area = event.target.closest("textarea[data-note]");
   if (!area) return;
   const note = state.notes[currentSection].find((n) => n.id === area.dataset.note);
