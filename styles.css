@@ -1,3 +1,8 @@
+/* DejaVu Serif, loaded as a web font so it shows on every device;
+   falls back to a local serif if the font can't load. */
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/dejavu-serif@5/index.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/dejavu-serif@5/700.css");
+
 :root {
   --ink: #1d2433;
   --muted: #5b6478;
@@ -14,9 +19,11 @@
 
 * { box-sizing: border-box; }
 
+button, input, select, textarea { font: inherit; }
+
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
   background: var(--paper);
   color: var(--ink);
 }
