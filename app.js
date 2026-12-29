@@ -1,0 +1,459 @@
+"use strict";
+
+/* Application HQ
+   A small database for college applications, internship applications,
+   and financial aid — with sticky notes per section and a checklist
+   on every application. Data lives in localStorage. */
+
+const SECTIONS = {
+  college: {
+    label: "College Applications",
+    nameLabel: "College / university name",
+    namePlaceholder: "e.g. State University",
+    detailLabel: "Major / program",
+    detailPlaceholder: "e.g. Computer Science",
+    addLabel: "+ Add college",
+    notesHint: "Sticky notes for your college applications — deadlines, essay ideas, questions to ask.",
+    statuses: ["Researching", "In progress", "Submitted", "Accepted", "Waitlisted", "Rejected", "Enrolled"],
+    starterChecklist: [
+      "Create application account",
+      "Write personal statement / essays",
+      "Request recommendation letters",
+      "Send transcripts",
+      "Send test scores (if needed)",
+      "Pay application fee / request waiver",
+      "Submit application",
+      "Check portal for missing items",
+    ],
+  },
+  internship: {
+    label: "Internship Applications",
+    nameLabel: "Company / organization",
+    namePlaceholder: "e.g. Acme Labs",
+    detailLabel: "Role / position",
+    detailPlaceholder: "e.g. Software Engineering Intern (Summer)",
+    addLabel: "+ Add internship",
+    notesHint: "Sticky notes for your internship hunt — contacts, referrals, interview prep.",
+    statuses: ["Researching", "In progress", "Applied", "Interviewing", "Offer", "Rejected", "Accepted"],
+    starterChecklist: [
+      "Tailor resume for this role",
+      "Write cover letter (if needed)",
+      "Ask for a referral",
+      "Submit application",
+      "Prepare for interview",
+      "Send thank-you note",
+      "Follow up if no reply in 2 weeks",
+    ],
+  },
+  aid: {
+    label: "Financial Aid",
+    nameLabel: "Program / scholarship name",
+    namePlaceholder: "e.g. FAFSA, Local Rotary Scholarship",
+    detailLabel: "Amount / type",
+    detailPlaceholder: "e.g. $2,500 scholarship, grant, loan",
+    addLabel: "+ Add aid item",
+    notesHint: "Sticky notes for financial aid — documents to gather, amounts, renewal dates.",
+    statuses: ["Researching", "In progress", "Submitted", "Awarded", "Denied", "Renewal due"],
+    starterChecklist: [
+      "Check eligibility requirements",
+      "Gather documents (tax forms, ID, etc.)",
+      "Complete the application form",
+      "Write required essay (if any)",
+      "Submit before the deadline",
+      "Confirm receipt / check status",
+      "Note renewal requirements",
+    ],
+  },
+};
+
+const NOTE_COLORS = ["yellow", "pink", "blue", "green", "purple"];
+const STORAGE_KEY = "application-hq-v1";
+
+let state = load();
+let currentSection = "college";
+
+function emptyState() {
+  return {
+    entries: { college: [], internship: [], aid: [] },
+    notes: { college: [], internship: [], aid: [] },
+  };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return emptyState();
+    const parsed = JSON.parse(raw);
+    const base = emptyState();
+    for (const key of Object.keys(base.entries)) {
+      if (Array.isArray(parsed.entries?.[key])) base.entries[key] = parsed.entries[key];
+      if (Array.isArray(parsed.notes?.[key])) base.notes[key] = parsed.notes[key];
+    }
+    return base;
+  } catch {
+    return emptyState();
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function escapeHtml(text) {
+  return String(text ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+}
+
+function deadlineInfo(deadline) {
+  if (!deadline) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(deadline + "T00:00:00");
+  const days = Math.round((due - today) / 86400000);
+  const pretty = due.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  if (days < 0) return { text: `⏰ ${pretty} (${-days}d overdue)`, cls: "overdue", days };
+  if (days === 0) return { text: `⏰ Due today (${pretty})`, cls: "soon", days };
+  if (days <= 14) return { text: `⏰ ${pretty} (${days}d left)`, cls: "soon", days };
+  return { text: `📅 ${pretty} (${days}d left)`, cls: "", days };
+}
+
+function checklistProgress(entry) {
+  if (!entry.checklist.length) return null;
+  const done = entry.checklist.filter((i) => i.done).length;
+  return { done, total: entry.checklist.length, pct: Math.round((done / entry.checklist.length) * 100) };
+}
+
+/* ---------- rendering ---------- */
+
+const els = {
+  entries: document.getElementById("entries"),
+  empty: document.getElementById("emptyState"),
+  notes: document.getElementById("notes"),
+  notesHint: document.getElementById("notesHint"),
+  search: document.getElementById("searchInput"),
+  statusFilter: document.getElementById("statusFilter"),
+  sort: document.getElementById("sortSelect"),
+  addEntryBtn: document.getElementById("addEntryBtn"),
+};
+
+function render() {
+  renderDashboard();
+  renderEntries();
+  renderNotes();
+}
+
+function renderDashboard() {
+  const all = Object.values(state.entries).flat();
+  document.getElementById("statTotal").textContent = all.length;
+
+  const upcoming = all
+    .map((e) => ({ entry: e, info: deadlineInfo(e.deadline) }))
+    .filter((x) => x.info && x.info.days >= 0)
+    .sort((a, b) => a.info.days - b.info.days);
+
+  document.getElementById("statDueSoon").textContent =
+    upcoming.filter((x) => x.info.days <= 14).length;
+
+  const items = all.flatMap((e) => e.checklist);
+  const done = items.filter((i) => i.done).length;
+  document.getElementById("statChecklist").textContent =
+    items.length ? Math.round((done / items.length) * 100) + "%" : "—";
+
+  document.getElementById("statNext").textContent = upcoming.length
+    ? `${upcoming[0].entry.name} — ${upcoming[0].info.text.replace(/^[^ ]+ /, "")}`
+    : "—";
+}
+
+function visibleEntries() {
+  const query = els.search.value.trim().toLowerCase();
+  const status = els.statusFilter.value;
+  let list = state.entries[currentSection].filter((e) => {
+    if (status && e.status !== status) return false;
+    if (!query) return true;
+    return [e.name, e.detail, e.notes, e.status].join(" ").toLowerCase().includes(query);
+  });
+
+  const by = els.sort.value;
+  list = [...list].sort((a, b) => {
+    if (by === "name") return a.name.localeCompare(b.name);
+    if (by === "progress") {
+      return (checklistProgress(b)?.pct ?? -1) - (checklistProgress(a)?.pct ?? -1);
+    }
+    // deadline: soonest first, no deadline last
+    if (!a.deadline && !b.deadline) return a.name.localeCompare(b.name);
+    if (!a.deadline) return 1;
+    if (!b.deadline) return -1;
+    return a.deadline.localeCompare(b.deadline);
+  });
+  return list;
+}
+
+function renderEntries() {
+  const list = visibleEntries();
+  els.empty.hidden = state.entries[currentSection].length > 0;
+  els.entries.innerHTML = list.map(entryHtml).join("");
+  if (!list.length && state.entries[currentSection].length) {
+    els.entries.innerHTML = `<div class="empty"><p>No applications match your search/filter.</p></div>`;
+  }
+}
+
+function entryHtml(entry) {
+  const info = deadlineInfo(entry.deadline);
+  const progress = checklistProgress(entry);
+  const checklist = entry.checklist.map((item) => `
+    <li class="${item.done ? "done" : ""}">
+      <input type="checkbox" data-action="toggle-item" data-entry="${entry.id}" data-item="${item.id}" ${item.done ? "checked" : ""} />
+      <span>${escapeHtml(item.text)}</span>
+      <button class="icon-btn" data-action="delete-item" data-entry="${entry.id}" data-item="${item.id}" title="Remove item" type="button">✕</button>
+    </li>`).join("");
+
+  return `
+  <article class="entry">
+    <div class="entry-head">
+      <div>
+        <h3>${escapeHtml(entry.name)}</h3>
+        ${entry.detail ? `<p class="detail">${escapeHtml(entry.detail)}</p>` : ""}
+      </div>
+      <div class="entry-actions">
+        <button class="icon-btn" data-action="edit-entry" data-entry="${entry.id}" title="Edit" type="button">✏️</button>
+        <button class="icon-btn" data-action="delete-entry" data-entry="${entry.id}" title="Delete" type="button">🗑️</button>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="badge">${escapeHtml(entry.status)}</span>
+      ${info ? `<span class="deadline ${info.cls}">${info.text}</span>` : ""}
+      ${entry.link ? `<a href="${escapeHtml(entry.link)}" target="_blank" rel="noopener">Open link ↗</a>` : ""}
+    </div>
+    ${entry.notes ? `<p class="notes-text">${escapeHtml(entry.notes)}</p>` : ""}
+    ${progress ? `
+      <div class="progress"><div style="width:${progress.pct}%"></div></div>
+      <span class="progress-label">Checklist: ${progress.done}/${progress.total} done (${progress.pct}%)</span>` : ""}
+    <ul class="checklist">${checklist}</ul>
+    <form class="add-item" data-add-item="${entry.id}">
+      <input name="text" placeholder="Add a checklist item…" aria-label="New checklist item" />
+      <button class="btn btn-small" type="submit">Add</button>
+    </form>
+  </article>`;
+}
+
+function renderNotes() {
+  els.notesHint.textContent = SECTIONS[currentSection].notesHint;
+  els.notes.innerHTML = state.notes[currentSection].map((note) => `
+    <div class="sticky sticky-${note.color}">
+      <textarea data-note="${note.id}" placeholder="Write a note…" aria-label="Sticky note">${escapeHtml(note.text)}</textarea>
+      <div class="sticky-tools">
+        <button class="icon-btn" data-action="color-note" data-note="${note.id}" title="Change color" type="button">🎨</button>
+        <button class="icon-btn" data-action="delete-note" data-note="${note.id}" title="Delete note" type="button">✕</button>
+      </div>
+    </div>`).join("");
+}
+
+/* ---------- section switching ---------- */
+
+function setSection(section) {
+  currentSection = section;
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.section === section);
+  });
+  els.addEntryBtn.textContent = SECTIONS[section].addLabel;
+  els.statusFilter.innerHTML =
+    `<option value="">All statuses</option>` +
+    SECTIONS[section].statuses.map((s) => `<option>${escapeHtml(s)}</option>`).join("");
+  els.search.value = "";
+  render();
+}
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => setSection(tab.dataset.section));
+});
+els.search.addEventListener("input", renderEntries);
+els.statusFilter.addEventListener("change", renderEntries);
+els.sort.addEventListener("change", renderEntries);
+
+/* ---------- entry add / edit ---------- */
+
+const dialog = document.getElementById("entryDialog");
+const form = document.getElementById("entryForm");
+
+function openEntryDialog(entry) {
+  const cfg = SECTIONS[currentSection];
+  document.getElementById("entryDialogTitle").textContent =
+    entry ? `Edit — ${cfg.label}` : `Add — ${cfg.label}`;
+  document.getElementById("fNameLabel").textContent = cfg.nameLabel;
+  document.getElementById("fDetailLabel").textContent = cfg.detailLabel;
+  document.getElementById("fName").placeholder = cfg.namePlaceholder;
+  document.getElementById("fDetail").placeholder = cfg.detailPlaceholder;
+  document.getElementById("fStatus").innerHTML =
+    cfg.statuses.map((s) => `<option>${escapeHtml(s)}</option>`).join("");
+  document.getElementById("starterRow").style.display = entry ? "none" : "";
+
+  document.getElementById("fId").value = entry?.id ?? "";
+  document.getElementById("fName").value = entry?.name ?? "";
+  document.getElementById("fDetail").value = entry?.detail ?? "";
+  document.getElementById("fDeadline").value = entry?.deadline ?? "";
+  document.getElementById("fStatus").value = entry?.status ?? cfg.statuses[0];
+  document.getElementById("fLink").value = entry?.link ?? "";
+  document.getElementById("fNotes").value = entry?.notes ?? "";
+  document.getElementById("fStarter").checked = true;
+  dialog.showModal();
+}
+
+els.addEntryBtn.addEventListener("click", () => openEntryDialog(null));
+document.getElementById("cancelEntryBtn").addEventListener("click", () => dialog.close());
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const id = document.getElementById("fId").value;
+  const values = {
+    name: document.getElementById("fName").value.trim(),
+    detail: document.getElementById("fDetail").value.trim(),
+    deadline: document.getElementById("fDeadline").value,
+    status: document.getElementById("fStatus").value,
+    link: document.getElementById("fLink").value.trim(),
+    notes: document.getElementById("fNotes").value.trim(),
+  };
+  if (!values.name) return;
+
+  if (id) {
+    const entry = state.entries[currentSection].find((e) => e.id === id);
+    if (entry) Object.assign(entry, values);
+  } else {
+    const starter = document.getElementById("fStarter").checked
+      ? SECTIONS[currentSection].starterChecklist.map((text) => ({ id: uid(), text, done: false }))
+      : [];
+    state.entries[currentSection].push({ id: uid(), ...values, checklist: starter });
+  }
+  save();
+  dialog.close();
+  render();
+});
+
+/* ---------- entry / checklist / note actions ---------- */
+
+document.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-action]");
+  if (!btn) return;
+  const { action, entry: entryId, item: itemId, note: noteId } = btn.dataset;
+  const entries = state.entries[currentSection];
+  const entry = entries.find((e) => e.id === entryId);
+
+  if (action === "edit-entry" && entry) openEntryDialog(entry);
+  if (action === "delete-entry" && entry && confirm(`Delete "${entry.name}" and its checklist?`)) {
+    state.entries[currentSection] = entries.filter((e) => e.id !== entryId);
+  }
+  if (action === "delete-item" && entry) {
+    entry.checklist = entry.checklist.filter((i) => i.id !== itemId);
+  }
+  if (action === "delete-note") {
+    state.notes[currentSection] = state.notes[currentSection].filter((n) => n.id !== noteId);
+  }
+  if (action === "color-note") {
+    const note = state.notes[currentSection].find((n) => n.id === noteId);
+    if (note) note.color = NOTE_COLORS[(NOTE_COLORS.indexOf(note.color) + 1) % NOTE_COLORS.length];
+  }
+  save();
+  render();
+});
+
+document.addEventListener("change", (event) => {
+  const box = event.target.closest('[data-action="toggle-item"]');
+  if (!box) return;
+  const entry = state.entries[currentSection].find((e) => e.id === box.dataset.entry);
+  const item = entry?.checklist.find((i) => i.id === box.dataset.item);
+  if (item) item.done = box.checked;
+  save();
+  render();
+});
+
+document.addEventListener("submit", (event) => {
+  const addForm = event.target.closest("[data-add-item]");
+  if (!addForm) return;
+  event.preventDefault();
+  const text = addForm.elements.text.value.trim();
+  const entry = state.entries[currentSection].find((e) => e.id === addForm.dataset.addItem);
+  if (entry && text) entry.checklist.push({ id: uid(), text, done: false });
+  save();
+  render();
+});
+
+/* sticky notes: save as you type, without re-rendering (keeps focus) */
+els.notes.addEventListener("input", (event) => {
+  const area = event.target.closest("textarea[data-note]");
+  if (!area) return;
+  const note = state.notes[currentSection].find((n) => n.id === area.dataset.note);
+  if (note) {
+    note.text = area.value;
+    save();
+  }
+});
+
+document.getElementById("addNoteBtn").addEventListener("click", () => {
+  const notes = state.notes[currentSection];
+  notes.unshift({ id: uid(), text: "", color: NOTE_COLORS[notes.length % NOTE_COLORS.length] });
+  save();
+  renderNotes();
+  els.notes.querySelector("textarea")?.focus();
+});
+
+/* ---------- sample data, export, import ---------- */
+
+document.getElementById("sampleBtn")?.addEventListener("click", () => {
+  const inDays = (n) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  const mk = (section, name, detail, deadline, status, doneCount) => ({
+    id: uid(), name, detail, deadline, status, link: "", notes: "",
+    checklist: SECTIONS[section].starterChecklist.map((text, i) => ({
+      id: uid(), text, done: i < doneCount,
+    })),
+  });
+  state.entries.college.push(
+    mk("college", "State University", "Computer Science", inDays(21), "In progress", 3),
+    mk("college", "City College", "Undecided", inDays(45), "Researching", 1),
+  );
+  state.entries.internship.push(
+    mk("internship", "Acme Labs", "Software Engineering Intern (Summer)", inDays(10), "Applied", 5),
+  );
+  state.entries.aid.push(
+    mk("aid", "FAFSA", "Federal student aid", inDays(30), "In progress", 2),
+    mk("aid", "Local Rotary Scholarship", "$2,500 scholarship", inDays(60), "Researching", 0),
+  );
+  state.notes.college.push({ id: uid(), text: "Ask Ms. Lee for a recommendation letter this week!", color: "yellow" });
+  state.notes.aid.push({ id: uid(), text: "Gather tax forms before starting FAFSA.", color: "pink" });
+  save();
+  render();
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "application-hq-data.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("importInput").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!parsed.entries || !parsed.notes) throw new Error("bad format");
+    if (!confirm("Replace your current data with the imported file?")) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    state = load();
+    render();
+  } catch {
+    alert("That file doesn't look like an Application HQ export.");
+  }
+  event.target.value = "";
+});
+
+setSection("college");
