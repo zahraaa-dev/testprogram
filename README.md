@@ -5,14 +5,25 @@ A basic program that acts as a personal database for:
 - 🎓 **College applications**
 - 💼 **Internship applications**
 - 💰 **Financial aid** (FAFSA, scholarships, grants, …)
+- 🌟 **My Portfolio** — document past projects, research papers,
+  extracurriculars, past internships, awards, and other accomplishments,
+  with photos, so they're ready for college applications
 
 ## Features
 
-- **Sidebar menu with three pages** — College Applications, Internship
-  Applications, and Financial Aid. Each page is its own database, with
+- **Collapsible sidebar menu** — College Applications, Internship
+  Applications, and Financial Aid pages, with **My Portfolio** at the
+  bottom. Click the ◀/▶ button to collapse the menu to an icon rail
+  (your preference is remembered). Each page is its own database, with
   fields tailored to that section (e.g. major for colleges, role for
   internships, amount/type for aid), and the sidebar shows how many
-  applications each page holds.
+  items each page holds.
+- **My Portfolio page** — add projects, research papers,
+  extracurriculars, past internships, awards/accomplishments, and
+  volunteering, each with a date, organization/role, description, link,
+  and an uploaded photo of the accomplishment. Photos are automatically
+  shrunk before saving so browser storage doesn't fill up. Filter by
+  category to pull up exactly what an application asks for.
 - **Sticky notes slide-out tab** on the right edge of the screen — click
   it and a drawer slides out where you can add notes, type in them,
   change their color, and delete them. Notes are saved per page.
