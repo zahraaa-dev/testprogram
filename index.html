@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Application HQ — College, Internships &amp; Financial Aid</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Application HQ</h1>
+      <p class="tagline">Your database for college applications, internships, and financial aid.</p>
+    </div>
+    <div class="topbar-actions">
+      <button id="exportBtn" class="btn btn-ghost" type="button">Export data</button>
+      <label class="btn btn-ghost file-label">
+        Import data
+        <input id="importInput" type="file" accept="application/json" hidden />
+      </label>
+    </div>
+  </header>
+
+  <section class="dashboard" aria-label="Overview">
+    <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Applications tracked</span></div>
+    <div class="stat"><span class="stat-num" id="statDueSoon">0</span><span class="stat-label">Due in next 14 days</span></div>
+    <div class="stat"><span class="stat-num" id="statChecklist">0%</span><span class="stat-label">Checklist items done</span></div>
+    <div class="stat next-deadline"><span class="stat-label">Next deadline</span><span id="statNext">—</span></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" data-section="college" role="tab" type="button">🎓 College Applications</button>
+    <button class="tab" data-section="internship" role="tab" type="button">💼 Internship Applications</button>
+    <button class="tab" data-section="aid" role="tab" type="button">💰 Financial Aid</button>
+  </nav>
+
+  <main>
+    <section class="toolbar">
+      <input id="searchInput" type="search" placeholder="Search this section…" aria-label="Search this section" />
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="">All statuses</option>
+      </select>
+      <select id="sortSelect" aria-label="Sort applications">
+        <option value="deadline">Sort: deadline (soonest)</option>
+        <option value="name">Sort: name (A–Z)</option>
+        <option value="progress">Sort: checklist progress</option>
+      </select>
+      <button id="addEntryBtn" class="btn btn-primary" type="button">+ Add application</button>
+    </section>
+
+    <div class="layout">
+      <section aria-label="Applications">
+        <div id="entries" class="entries"></div>
+        <div id="emptyState" class="empty" hidden>
+          <p><strong>Nothing here yet.</strong></p>
+          <p>Add your first application, or load sample data to see how it works.</p>
+          <button id="sampleBtn" class="btn" type="button">Load sample data</button>
+        </div>
+      </section>
+
+      <aside class="notes-board" aria-label="Sticky notes">
+        <div class="notes-head">
+          <h2>📌 Sticky notes</h2>
+          <button id="addNoteBtn" class="btn btn-small" type="button">+ Note</button>
+        </div>
+        <p class="notes-hint" id="notesHint"></p>
+        <div id="notes" class="notes"></div>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="entryDialog">
+    <form id="entryForm" method="dialog">
+      <h2 id="entryDialogTitle">Add application</h2>
+      <input type="hidden" id="fId" />
+      <label><span id="fNameLabel">Name</span>
+        <input id="fName" required placeholder="e.g. State University" />
+      </label>
+      <label><span id="fDetailLabel">Detail</span>
+        <input id="fDetail" placeholder="" />
+      </label>
+      <div class="form-row">
+        <label>Deadline
+          <input id="fDeadline" type="date" />
+        </label>
+        <label>Status
+          <select id="fStatus"></select>
+        </label>
+      </div>
+      <label>Link (application portal, posting, etc.)
+        <input id="fLink" type="url" placeholder="https://…" />
+      </label>
+      <label>Notes
+        <textarea id="fNotes" rows="3" placeholder="Anything you want to remember…"></textarea>
+      </label>
+      <label class="checkbox" id="starterRow">
+        <input type="checkbox" id="fStarter" checked />
+        Start with a starter checklist for this section
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="cancelEntryBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer>
+    <p>Data is saved in your browser (localStorage). Use Export to back it up or move it to another device.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
