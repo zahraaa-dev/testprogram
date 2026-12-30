@@ -15,7 +15,7 @@ Decorated like The Kindred Project test site: paper-white and warm-paper
 backgrounds with a dotted texture, Kindred blue (#79a7d8) with soft shadows and tape details, dashed rules, Instrument Serif headings,
 Caveat handwritten accents, IBM Plex Mono labels, and DejaVu Serif body
 text. Buttons and checklists use a blue scribble theme: hand-drawn
-wobbly blue-ink outlines, hatched blue fills on primary buttons,
+wobbly blue-ink outlines, solid blue fills on primary buttons,
 notebook dashed lines under checklist items, a sketched checkbox with
 a scribbled check, a wavy blue strikethrough on finished items, and a
 hatched progress bar.
