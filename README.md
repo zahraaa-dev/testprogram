@@ -2,18 +2,17 @@
 
 A basic program that acts as a personal database for:
 
-- 🎓 **College applications**
-- 💼 **Internship applications**
-- 💰 **Financial aid** (FAFSA, scholarships, grants, …)
-- 🌟 **My Portfolio** — document past projects, research papers,
+- **College applications**
+- **Internship applications**
+- **Financial aid** (FAFSA, scholarships, grants, …)
+- **My Portfolio** — document past projects, research papers,
   extracurriculars, past internships, awards, and other accomplishments,
   with photos, so they're ready for college applications
 
 ## Features
 
 Decorated like The Kindred Project test site: paper-white and warm-paper
-backgrounds with a dotted texture, Kindred blue (#79a7d8) with offset
-shadows and tape details, dashed rules, Instrument Serif headings,
+backgrounds with a dotted texture, Kindred blue (#79a7d8) with soft shadows and tape details, dashed rules, Instrument Serif headings,
 Caveat handwritten accents, IBM Plex Mono labels, and DejaVu Serif body
 text.
 
