@@ -789,3 +789,39 @@ dialog::before {
 /* Long brand name wraps neatly in the sidebar */
 .brand strong { overflow-wrap: anywhere; line-height: 1.25; }
 .brand-text { min-width: 0; }
+
+
+/* ---------- settings popup + language toggle ---------- */
+.settings-dialog { width: min(420px, 92vw); }
+.settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.settings-label { margin: 0; font-size: 1rem; }
+.settings-hint { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; max-width: 240px; }
+.lang-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  background: var(--paper);
+}
+.lang-option {
+  font: inherit;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.lang-option.active { background: var(--blue); color: #fff; }

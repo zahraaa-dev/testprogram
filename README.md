@@ -42,6 +42,11 @@ text.
   "Drag to page" handle to stick it anywhere on its page (or click the
   handle); drag it around the page to move it, edit it in place, and
   use Return to put it back in the drawer. Its position is saved.
+- **Language toggle (test function)** — open **Settings** at the bottom
+  of the sidebar and switch the whole site between English and Spanish.
+  The choice is remembered; your saved data is not rewritten (statuses
+  are translated for display only, and new starter checklists are
+  created in the selected language).
 - **Application checklists** — every application gets its own checklist.
   New applications can start with a starter checklist for their section;
   add your own items, check them off, and watch the progress bar.
