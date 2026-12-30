@@ -732,3 +732,55 @@ dialog::before {
   .main-wrap.page-enter .empty,
   .brand, .nav-item { animation: none; }
 }
+
+
+/* ---------- notes dragged out onto the page ---------- */
+.sticky-drag, .placed-drag {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  padding: 2px 0 4px;
+}
+.sticky-drag:active, .placed-drag:active { cursor: grabbing; }
+.on-page-badge {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-right: auto;
+  align-self: center;
+}
+.placed-notes { position: fixed; inset: 0; pointer-events: none; z-index: 35; }
+.placed-note {
+  position: fixed;
+  width: 190px;
+  padding: 8px 12px 10px;
+  border-radius: 3px;
+  box-shadow: 0 10px 24px rgb(23 27 38 / 0.18);
+  transform: rotate(-1deg);
+  pointer-events: auto;
+}
+.placed-note textarea {
+  width: 100%;
+  min-height: 64px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.placed-note textarea:focus { outline: none; }
+.drag-ghost {
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.92;
+  min-height: 80px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
