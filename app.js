@@ -1,6 +1,6 @@
 "use strict";
 
-/* Application HQ
+/* #thegoatedwebsiteofalltime
    A small database for college applications, internship applications,
    and financial aid — with sticky notes per section and a checklist
    on every application. Data lives in localStorage. */
@@ -518,8 +518,8 @@ function setSection(section) {
   });
   document.getElementById("pageTitle").textContent = SECTIONS[section].label;
   document.getElementById("pageSubtitle").textContent = SECTIONS[section].subtitle;
-  document.getElementById("pageKicker").textContent = SECTIONS[section].kicker ?? "Application HQ";
-  document.title = `${SECTIONS[section].label} — Application HQ`;
+  document.getElementById("pageKicker").textContent = SECTIONS[section].kicker ?? "#thegoatedwebsiteofalltime";
+  document.title = `${SECTIONS[section].label} — #thegoatedwebsiteofalltime`;
   const isHome = section === "home";
   document.getElementById("homeView").hidden = !isHome;
   document.getElementById("dashboard").hidden = !isHome;
@@ -928,7 +928,7 @@ document.getElementById("importInput").addEventListener("change", async (event) 
     state = load();
     render();
   } catch {
-    alert("That file doesn't look like an Application HQ export.");
+    alert("That file doesn't look like an #thegoatedwebsiteofalltime export.");
   }
   event.target.value = "";
 });
