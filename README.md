@@ -47,6 +47,16 @@ text.
   The choice is remembered; your saved data is not rewritten (statuses
   are translated for display only, and new starter checklists are
   created in the selected language).
+- **Import from Common App** — on the College Applications page, click
+  **Import from Common App**, then copy your college list from Common
+  App's My Colleges page and paste it in. The site reads the college
+  names (plus deadlines, decision plans, and submitted/in-progress
+  status when they're in the copied text), shows a preview to check,
+  skips colleges already on your page, and adds the rest with starter
+  checklists. A plain one-college-per-line list works too, and nothing
+  is sent anywhere — parsing happens in your browser. (Common App only
+  syncs lists directly with approved partner platforms, so pasting is
+  the way in for a small app like this.)
 - **Application checklists** — every application gets its own checklist.
   New applications can start with a starter checklist for their section;
   add your own items, check them off, and watch the progress bar.

@@ -825,3 +825,34 @@ dialog::before {
   cursor: pointer;
 }
 .lang-option.active { background: var(--blue); color: #fff; }
+
+/* ---------- Common App paste import ---------- */
+.common-app-dialog { width: min(560px, 94vw); }
+.common-app-dialog > label { display: grid; gap: 5px; font-size: 0.92rem; }
+.common-app-dialog textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+.common-app-hint { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+.common-app-preview { margin: 12px 0; }
+.common-app-empty, .common-app-found { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.common-app-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.common-app-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.common-app-list li.duplicate { opacity: 0.55; }
+.common-app-list input[type="text"] { flex: 1; min-width: 0; border: none; background: transparent; font: inherit; color: var(--ink); }
+.common-app-list input[type="checkbox"] { cursor: pointer; accent-color: var(--accent); }
+.common-app-meta { color: var(--muted); font-size: 0.82rem; text-align: right; }
+.common-app-starter { align-self: end; padding-bottom: 8px; }
