@@ -99,6 +99,224 @@ const SECTIONS = {
   },
 };
 
+
+/* ---------- language (test function: English / Spanish) ----------
+   UI text comes from STRINGS + ES_SECTIONS. Stored data (statuses,
+   categories, checklist text the user wrote) is never rewritten;
+   statuses are only translated for display. */
+const LANG_KEY = "application-hq-language";
+let lang = "en";
+try { if (localStorage.getItem(LANG_KEY) === "es") lang = "es"; } catch {}
+
+const STRINGS = {
+  en: {
+    brandSmall: "College · Internships · Aid", pages: "Pages", profile: "Profile",
+    nav_home: "Main Page", nav_college: "College Applications",
+    nav_internship: "Internship Applications", nav_aid: "Financial Aid",
+    nav_portfolio: "My Portfolio", settings: "Settings",
+    sidebarFoot: "The main page condenses everything into widgets. Each other page is its own database, with its own checklists and sticky notes.",
+    exportData: "Export data", importData: "Import data", overview: "Overview",
+    statTracked: "Applications tracked", statDueSoon: "Due in next 14 days",
+    statChecklistDone: "Checklist items done", nextDeadline: "Next deadline",
+    mainOverview: "Main page overview", searchPage: "Search this page…",
+    searchPageAria: "Search this page", filterStatus: "Filter by status",
+    sortApps: "Sort applications", sortDeadline: "Sort: deadline (soonest)",
+    sortName: "Sort: name (A–Z)", sortProgress: "Sort: checklist progress",
+    applications: "Applications", nothingYet: "Nothing here yet.",
+    emptyHint: "Add your first application, or load sample data to see how it works.",
+    loadSample: "Load sample data",
+    footer: "Data is saved in your browser (localStorage). Use Export to back it up or move it to another device.",
+    placedNotesAria: "Sticky notes on this page", stickyNotes: "Sticky notes",
+    addNote: "+ Note", closeNotes: "Close sticky notes", close: "Close",
+    photoLabel: "Photo of the accomplishment (optional)", removePhoto: "Remove photo",
+    notesPlaceholder: "Anything you want to remember…",
+    starterLabel: "Start with a starter checklist for this section",
+    cancel: "Cancel", save: "Save", language: "Language",
+    languageHint: "Test function — switch the whole site between English and Spanish.",
+    expandMenu: "Expand menu", collapseMenu: "Collapse menu",
+    openPage: "Open page →", tracked: "tracked", checklistDone: "checklist {done}/{total} done",
+    moreOnPage: "+ {n} more on the page",
+    upcomingDeadlines: "Upcoming deadlines",
+    noDeadlines: "No deadlines yet — add an application with a deadline and it will show up here.",
+    checklistProgress: "Checklist progress", noItems: "no items",
+    achievements: "achievements documented",
+    noAchievements: "No achievements documented yet — projects, papers, extracurriculars, and past internships belong here.",
+    quickAdd: "Quick add", newHere: "New here?", sampleHint: "to see the widgets filled in.",
+    noMatch: "No applications match your search/filter.",
+    photoFor: "Photo for {name}", edit: "Edit", delete: "Delete",
+    openLink: "Open link ↗", checklistLabel: "Checklist: {done}/{total} done ({pct}%)",
+    addChecklistItem: "Add a checklist item…", newChecklistItem: "New checklist item",
+    add: "Add", removeItem: "Remove item",
+    dragHint: " Drag a note by its handle to stick it on the page.",
+    dragToPage: "Drag to page", dragOntoPage: "Drag onto the page",
+    dragNoteAria: "Drag this note onto the page", writeNote: "Write a note…",
+    onPage: "On page", return: "Return", takeOffPage: "Take it off the page",
+    color: "Color", pickColor: "Pick a color", deleteNote: "Delete note",
+    useColor: "Use color {c}", colorWheelAria: "Pick any color from the color wheel",
+    colorWheel: "Color wheel — any RGB color", drag: "Drag", dragToMove: "Drag to move",
+    stickyOnPage: "Sticky note on page", putBackDrawer: "Put it back in the drawer",
+    allCategories: "All categories", allStatuses: "All statuses",
+    addTitle: "Add — {label}", editTitle: "Edit — {label}",
+    deadline: "Deadline", status: "Status",
+    linkLabel: "Link (application portal, posting, etc.)", notes: "Notes",
+    deleteConfirm: "Delete \"{name}\" and its checklist?",
+    storageFull: "Storage is full — try removing a portfolio photo or exporting your data as a backup.",
+    imageError: "That image couldn't be loaded. Try a JPG or PNG photo.",
+    importConfirm: "Replace your current data with the imported file?",
+    importError: "That file doesn't look like an #thegoatedwebsiteofalltime export.",
+    overdue: "{date} ({days}d overdue)", dueToday: "Due today ({date})",
+    daysLeft: "{date} ({days}d left)",
+  },
+  es: {
+    brandSmall: "Universidad · Prácticas · Ayuda", pages: "Páginas", profile: "Perfil",
+    nav_home: "Página principal", nav_college: "Solicitudes universitarias",
+    nav_internship: "Solicitudes de prácticas", nav_aid: "Ayuda financiera",
+    nav_portfolio: "Mi portafolio", settings: "Configuración",
+    sidebarFoot: "La página principal resume todo en widgets. Cada otra página es su propia base de datos, con sus listas y notas adhesivas.",
+    exportData: "Exportar datos", importData: "Importar datos", overview: "Resumen",
+    statTracked: "Solicitudes registradas", statDueSoon: "Vencen en 14 días",
+    statChecklistDone: "Tareas completadas", nextDeadline: "Próxima fecha límite",
+    mainOverview: "Resumen de la página principal", searchPage: "Buscar en esta página…",
+    searchPageAria: "Buscar en esta página", filterStatus: "Filtrar por estado",
+    sortApps: "Ordenar solicitudes", sortDeadline: "Ordenar: fecha límite (más cercana)",
+    sortName: "Ordenar: nombre (A–Z)", sortProgress: "Ordenar: progreso de la lista",
+    applications: "Solicitudes", nothingYet: "Todavía no hay nada aquí.",
+    emptyHint: "Agrega tu primera solicitud o carga datos de ejemplo para ver cómo funciona.",
+    loadSample: "Cargar datos de ejemplo",
+    footer: "Los datos se guardan en tu navegador (localStorage). Usa Exportar para hacer una copia o moverlos a otro dispositivo.",
+    placedNotesAria: "Notas adhesivas en esta página", stickyNotes: "Notas adhesivas",
+    addNote: "+ Nota", closeNotes: "Cerrar notas adhesivas", close: "Cerrar",
+    photoLabel: "Foto del logro (opcional)", removePhoto: "Quitar foto",
+    notesPlaceholder: "Algo que quieras recordar…",
+    starterLabel: "Empezar con una lista inicial para esta sección",
+    cancel: "Cancelar", save: "Guardar", language: "Idioma",
+    languageHint: "Función de prueba: cambia todo el sitio entre inglés y español.",
+    expandMenu: "Expandir menú", collapseMenu: "Contraer menú",
+    openPage: "Abrir página →", tracked: "registradas", checklistDone: "lista {done}/{total} completada",
+    moreOnPage: "+ {n} más en la página",
+    upcomingDeadlines: "Próximas fechas límite",
+    noDeadlines: "Todavía no hay fechas límite: agrega una solicitud con fecha y aparecerá aquí.",
+    checklistProgress: "Progreso de las listas", noItems: "sin tareas",
+    achievements: "logros documentados",
+    noAchievements: "Todavía no hay logros documentados: aquí van proyectos, trabajos, actividades extracurriculares y prácticas anteriores.",
+    quickAdd: "Agregar rápido", newHere: "¿Primera vez aquí?", sampleHint: "para ver los widgets llenos.",
+    noMatch: "Ninguna solicitud coincide con tu búsqueda o filtro.",
+    photoFor: "Foto de {name}", edit: "Editar", delete: "Eliminar",
+    openLink: "Abrir enlace ↗", checklistLabel: "Lista: {done}/{total} completadas ({pct}%)",
+    addChecklistItem: "Agregar una tarea…", newChecklistItem: "Nueva tarea",
+    add: "Agregar", removeItem: "Quitar tarea",
+    dragHint: " Arrastra una nota por su asa para pegarla en la página.",
+    dragToPage: "Arrastrar a la página", dragOntoPage: "Arrastrar a la página",
+    dragNoteAria: "Arrastrar esta nota a la página", writeNote: "Escribe una nota…",
+    onPage: "En la página", return: "Devolver", takeOffPage: "Quitarla de la página",
+    color: "Color", pickColor: "Elegir un color", deleteNote: "Eliminar nota",
+    useColor: "Usar el color {c}", colorWheelAria: "Elige cualquier color de la rueda de colores",
+    colorWheel: "Rueda de colores: cualquier color RGB", drag: "Arrastrar", dragToMove: "Arrastrar para mover",
+    stickyOnPage: "Nota adhesiva en la página", putBackDrawer: "Volver a ponerla en el cajón",
+    allCategories: "Todas las categorías", allStatuses: "Todos los estados",
+    addTitle: "Agregar: {label}", editTitle: "Editar: {label}",
+    deadline: "Fecha límite", status: "Estado",
+    linkLabel: "Enlace (portal de solicitud, publicación, etc.)", notes: "Notas",
+    deleteConfirm: "¿Eliminar «{name}» y su lista?",
+    storageFull: "El almacenamiento está lleno: quita una foto del portafolio o exporta tus datos como copia.",
+    imageError: "No se pudo cargar esa imagen. Prueba con una foto JPG o PNG.",
+    importConfirm: "¿Reemplazar tus datos actuales con el archivo importado?",
+    importError: "Ese archivo no parece una exportación de #thegoatedwebsiteofalltime.",
+    overdue: "{date} ({days} días de retraso)", dueToday: "Vence hoy ({date})",
+    daysLeft: "{date} (quedan {days} días)",
+  },
+};
+
+/* Spanish versions of the per-section text in SECTIONS. */
+const ES_SECTIONS = {
+  home: {
+    label: "Página principal", kicker: "Bienvenido de nuevo",
+    subtitle: "Todo de un vistazo: fechas límite, solicitudes, listas y portafolio, resumidos en widgets.",
+    notesHint: "Notas adhesivas generales: lo que no pertenece a una sola página.",
+  },
+  college: {
+    label: "Solicitudes universitarias", kicker: "Solicitudes",
+    subtitle: "Tu base de datos de solicitudes universitarias: universidades, fechas límite, ensayos y listas.",
+    nameLabel: "Nombre de la universidad", namePlaceholder: "ej. Universidad Estatal",
+    detailLabel: "Carrera / programa", detailPlaceholder: "ej. Ciencias de la computación",
+    addLabel: "+ Agregar universidad",
+    notesHint: "Notas adhesivas para tus solicitudes universitarias: fechas límite, ideas para ensayos, preguntas.",
+    starterChecklist: [
+      "Crear cuenta de solicitud", "Escribir declaración personal / ensayos",
+      "Pedir cartas de recomendación", "Enviar expedientes académicos",
+      "Enviar resultados de exámenes (si hace falta)",
+      "Pagar la cuota de solicitud / pedir exención",
+      "Enviar la solicitud", "Revisar el portal por si falta algo",
+    ],
+  },
+  internship: {
+    label: "Solicitudes de prácticas", kicker: "Solicitudes",
+    subtitle: "Tu base de datos de prácticas: empresas, puestos, fechas límite y listas.",
+    nameLabel: "Empresa / organización", namePlaceholder: "ej. Acme Labs",
+    detailLabel: "Puesto / rol", detailPlaceholder: "ej. Prácticas de ingeniería de software (verano)",
+    addLabel: "+ Agregar práctica",
+    notesHint: "Notas adhesivas para tu búsqueda de prácticas: contactos, referencias, preparación para entrevistas.",
+    starterChecklist: [
+      "Adaptar el currículum para este puesto", "Escribir carta de presentación (si hace falta)",
+      "Pedir una referencia", "Enviar la solicitud", "Prepararse para la entrevista",
+      "Enviar una nota de agradecimiento", "Dar seguimiento si no responden en 2 semanas",
+    ],
+  },
+  aid: {
+    label: "Ayuda financiera", kicker: "Solicitudes",
+    subtitle: "Tu base de datos de ayuda financiera: FAFSA, becas, subvenciones y fechas de renovación.",
+    nameLabel: "Nombre del programa / beca", namePlaceholder: "ej. FAFSA, Beca Rotary local",
+    detailLabel: "Cantidad / tipo", detailPlaceholder: "ej. beca de $2,500, subvención, préstamo",
+    addLabel: "+ Agregar ayuda",
+    notesHint: "Notas adhesivas para la ayuda financiera: documentos por reunir, cantidades, fechas de renovación.",
+    starterChecklist: [
+      "Revisar los requisitos de elegibilidad", "Reunir documentos (impuestos, identificación, etc.)",
+      "Completar el formulario de solicitud", "Escribir el ensayo requerido (si hay)",
+      "Enviar antes de la fecha límite", "Confirmar recepción / revisar el estado",
+      "Anotar los requisitos de renovación",
+    ],
+  },
+  portfolio: {
+    label: "Mi portafolio", kicker: "Perfil",
+    subtitle: "Documenta tus proyectos, investigaciones, actividades extracurriculares, prácticas anteriores y logros, para tenerlos listos cuando las solicitudes los pidan.",
+    nameLabel: "Título", namePlaceholder: "ej. Club de robótica: finalista regional",
+    detailLabel: "Organización / rol", detailPlaceholder: "ej. Robótica de Lincoln High, capitana del equipo",
+    addLabel: "+ Agregar al portafolio", dateLabel: "Fecha", statusLabel: "Categoría",
+    linkLabel: "Enlace (trabajo, página del proyecto, certificado, etc.)",
+    notesLabel: "Descripción: qué hiciste y qué lograste",
+    notesHint: "Notas adhesivas para tu portafolio: logros por escribir, fotos por buscar, personas a quienes pedir pruebas.",
+  },
+};
+
+/* Stored status/category values stay in English; display-only translation. */
+const ES_STATUS = {
+  "Researching": "Investigando", "In progress": "En curso", "Submitted": "Enviada",
+  "Accepted": "Aceptada", "Waitlisted": "En lista de espera", "Rejected": "Rechazada",
+  "Enrolled": "Inscrita", "Applied": "Postulada", "Interviewing": "En entrevistas",
+  "Offer": "Oferta", "Awarded": "Otorgada", "Denied": "Denegada", "Renewal due": "Renovación pendiente",
+  "Project": "Proyecto", "Research Paper": "Trabajo de investigación",
+  "Extracurricular": "Extracurricular", "Past Internship": "Práctica anterior",
+  "Award / Accomplishment": "Premio / logro", "Volunteering": "Voluntariado", "Other": "Otro",
+};
+
+function t(key, vars = {}) {
+  let text = STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
+  for (const [k, v] of Object.entries(vars)) text = text.replace(`{${k}}`, v);
+  return text;
+}
+function sectionText(section, field) {
+  if (lang === "es" && ES_SECTIONS[section]?.[field] !== undefined) {
+    return ES_SECTIONS[section][field];
+  }
+  return SECTIONS[section][field];
+}
+function statusText(status) {
+  return lang === "es" ? (ES_STATUS[status] ?? status) : status;
+}
+function starterText(section) {
+  return sectionText(section, "starterChecklist") ?? [];
+}
+
 /* Sticky-note colors are stored as hex values. The preset swatches are
    quick picks; the color wheel (native color input) allows any RGB color.
    Older notes saved with color names still work via LEGACY_NOTE_COLORS. */
@@ -157,7 +375,7 @@ function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    alert("Storage is full — try removing a portfolio photo or exporting your data as a backup.");
+    alert(t("storageFull"));
   }
 }
 
@@ -177,11 +395,12 @@ function deadlineInfo(deadline) {
   today.setHours(0, 0, 0, 0);
   const due = new Date(deadline + "T00:00:00");
   const days = Math.round((due - today) / 86400000);
-  const pretty = due.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-  if (days < 0) return { text: `⏰ ${pretty} (${-days}d overdue)`, cls: "overdue", days };
-  if (days === 0) return { text: `⏰ Due today (${pretty})`, cls: "soon", days };
-  if (days <= 14) return { text: `⏰ ${pretty} (${days}d left)`, cls: "soon", days };
-  return { text: `${pretty} (${days}d left)`, cls: "", days };
+  const pretty = due.toLocaleDateString(lang === "es" ? "es" : "en",
+    { month: "short", day: "numeric", year: "numeric" });
+  if (days < 0) return { text: `⏰ ${t("overdue", { date: pretty, days: -days })}`, cls: "overdue", days };
+  if (days === 0) return { text: `⏰ ${t("dueToday", { date: pretty })}`, cls: "soon", days };
+  if (days <= 14) return { text: `⏰ ${t("daysLeft", { date: pretty, days })}`, cls: "soon", days };
+  return { text: t("daysLeft", { date: pretty, days }), cls: "", days };
 }
 
 function checklistProgress(entry) {
@@ -248,7 +467,7 @@ function widgetShell(title, body, gotoSection) {
   <article class="widget">
     <div class="widget-head">
       <h2>${title}</h2>
-      ${gotoSection ? `<button class="btn btn-small btn-ghost" type="button" data-goto="${gotoSection}">Open page →</button>` : ""}
+      ${gotoSection ? `<button class="btn btn-small btn-ghost" type="button" data-goto="${gotoSection}">${t("openPage")}</button>` : ""}
     </div>
     ${body}
   </article>`;
@@ -260,7 +479,7 @@ function miniEntryRow(section, entry) {
     <li>
       <button class="mini-row" type="button" data-goto="${section}">
         <span class="mini-name">${escapeHtml(entry.name)}</span>
-        <span class="badge">${escapeHtml(entry.status)}</span>
+        <span class="badge">${escapeHtml(statusText(entry.status))}</span>
         ${info ? `<span class="deadline ${info.cls}">${info.text}</span>` : ""}
       </button>
     </li>`;
@@ -274,13 +493,13 @@ function sectionWidget(section) {
   const items = entries.flatMap((e) => e.checklist);
   const done = items.filter((i) => i.done).length;
   const body = entries.length ? `
-    <p class="widget-stat"><strong>${entries.length}</strong> tracked
-      ${items.length ? `· checklist ${done}/${items.length} done` : ""}</p>
+    <p class="widget-stat"><strong>${entries.length}</strong> ${t("tracked")}
+      ${items.length ? `· ${t("checklistDone", { done, total: items.length })}` : ""}</p>
     <ul class="mini-list">${sorted.slice(0, 3).map((e) => miniEntryRow(section, e)).join("")}</ul>
-    ${entries.length > 3 ? `<p class="widget-more">+ ${entries.length - 3} more on the page</p>` : ""}`
-    : `<p class="widget-empty">Nothing here yet.</p>
-       <button class="btn btn-small" type="button" data-quick-add="${section}">${cfg.addLabel}</button>`;
-  return widgetShell(cfg.label, body, section);
+    ${entries.length > 3 ? `<p class="widget-more">${t("moreOnPage", { n: entries.length - 3 })}</p>` : ""}`
+    : `<p class="widget-empty">${t("nothingYet")}</p>
+       <button class="btn btn-small" type="button" data-quick-add="${section}">${sectionText(section, "addLabel")}</button>`;
+  return widgetShell(sectionText(section, "label"), body, section);
 }
 
 function renderHome() {
@@ -300,7 +519,7 @@ function renderHome() {
         <span class="mini-name">${escapeHtml(entry.name)}</span>
         <span class="deadline ${info.cls}">${info.text}</span>
       </button></li>`).join("")}</ul>`
-    : `<p class="widget-empty">No deadlines yet — add an application with a deadline and it will show up here.</p>`;
+    : `<p class="widget-empty">${t("noDeadlines")}</p>`;
 
   // Checklist progress per section
   const progressRows = appSections.map((k) => {
@@ -309,8 +528,8 @@ function renderHome() {
     const pct = items.length ? Math.round((done / items.length) * 100) : 0;
     return `
       <div class="widget-progress">
-        <span>${SECTIONS[k].label}</span>
-        <span>${items.length ? `${done}/${items.length} (${pct}%)` : "no items"}</span>
+        <span>${sectionText(k, "label")}</span>
+        <span>${items.length ? `${done}/${items.length} (${pct}%)` : t("noItems")}</span>
       </div>
       <div class="progress"><div style="width:${pct}%"></div></div>`;
   }).join("");
@@ -321,33 +540,33 @@ function renderHome() {
   const categories = {};
   for (const item of portfolio) categories[item.status] = (categories[item.status] ?? 0) + 1;
   const portfolioBody = portfolio.length ? `
-    <p class="widget-stat"><strong>${portfolio.length}</strong> achievements documented</p>
+    <p class="widget-stat"><strong>${portfolio.length}</strong> ${t("achievements")}</p>
     <p class="widget-chips">${Object.entries(categories)
-      .map(([c, n]) => `<span class="badge">${escapeHtml(c)} · ${n}</span>`).join(" ")}</p>
+      .map(([c, n]) => `<span class="badge">${escapeHtml(statusText(c))} · ${n}</span>`).join(" ")}</p>
     <ul class="mini-list">${portfolio.slice(0, 3).map((e) => miniEntryRow("portfolio", e)).join("")}</ul>`
-    : `<p class="widget-empty">No achievements documented yet — projects, papers, extracurriculars, and past internships belong here.</p>
-       <button class="btn btn-small" type="button" data-quick-add="portfolio">+ Add portfolio item</button>`;
+    : `<p class="widget-empty">${t("noAchievements")}</p>
+       <button class="btn btn-small" type="button" data-quick-add="portfolio">${sectionText("portfolio", "addLabel")}</button>`;
 
   // Quick add
   const quickBody = `
     <div class="quick-add">
       ${[...appSections, "portfolio"].map((k) => `
         <button class="btn" type="button" data-quick-add="${k}">
-          ${SECTIONS[k].addLabel.replace("+ ", "")}
+          ${sectionText(k, "addLabel").replace("+ ", "")}
         </button>`).join("")}
     </div>
     ${all.length === 0 && portfolio.length === 0 ? `
-      <p class="widget-empty">New here? <button class="btn btn-small" type="button" id="homeSampleBtn">Load sample data</button>
-      to see the widgets filled in.</p>` : ""}`;
+      <p class="widget-empty">${t("newHere")} <button class="btn btn-small" type="button" id="homeSampleBtn">${t("loadSample")}</button>
+      ${t("sampleHint")}</p>` : ""}`;
 
   document.getElementById("homeWidgets").innerHTML = [
-    widgetShell("Upcoming deadlines", deadlinesBody),
+    widgetShell(t("upcomingDeadlines"), deadlinesBody),
     sectionWidget("college"),
     sectionWidget("internship"),
     sectionWidget("aid"),
-    widgetShell("Checklist progress", progressRows),
-    widgetShell("My Portfolio", portfolioBody, "portfolio"),
-    widgetShell("Quick add", quickBody),
+    widgetShell(t("checklistProgress"), progressRows),
+    widgetShell(sectionText("portfolio", "label"), portfolioBody, "portfolio"),
+    widgetShell(t("quickAdd"), quickBody),
   ].join("");
 
   document.getElementById("homeSampleBtn")?.addEventListener("click", loadSampleData);
@@ -359,7 +578,7 @@ function visibleEntries() {
   let list = state.entries[currentSection].filter((e) => {
     if (status && e.status !== status) return false;
     if (!query) return true;
-    return [e.name, e.detail, e.notes, e.status].join(" ").toLowerCase().includes(query);
+    return [e.name, e.detail, e.notes, e.status, statusText(e.status)].join(" ").toLowerCase().includes(query);
   });
 
   const by = els.sort.value;
@@ -386,7 +605,7 @@ function renderEntries() {
   els.empty.hidden = state.entries[currentSection].length > 0;
   els.entries.innerHTML = list.map(entryHtml).join("");
   if (!list.length && state.entries[currentSection].length) {
-    els.entries.innerHTML = `<div class="empty"><p>No applications match your search/filter.</p></div>`;
+    els.entries.innerHTML = `<div class="empty"><p>${t("noMatch")}</p></div>`;
   }
 }
 
@@ -394,7 +613,7 @@ function entryHtml(entry) {
   const isPortfolio = currentSection === "portfolio";
   const info = isPortfolio ? null : deadlineInfo(entry.deadline);
   const plainDate = isPortfolio && entry.deadline
-    ? new Date(entry.deadline + "T00:00:00").toLocaleDateString(undefined,
+    ? new Date(entry.deadline + "T00:00:00").toLocaleDateString(lang === "es" ? "es" : "en",
         { month: "short", day: "numeric", year: "numeric" })
     : null;
   const progress = checklistProgress(entry);
@@ -404,44 +623,43 @@ function entryHtml(entry) {
         <input type="checkbox" data-action="toggle-item" data-entry="${entry.id}" data-item="${item.id}" ${item.done ? "checked" : ""} />
         <span>${escapeHtml(item.text)}</span>
       </label>
-      <button class="icon-btn" data-action="delete-item" data-entry="${entry.id}" data-item="${item.id}" title="Remove item" type="button">✕</button>
+      <button class="icon-btn" data-action="delete-item" data-entry="${entry.id}" data-item="${item.id}" title="${t("removeItem")}" type="button">✕</button>
     </li>`).join("");
 
   return `
   <article class="entry">
-    ${entry.image ? `<img class="entry-photo" src="${entry.image}" alt="Photo for ${escapeHtml(entry.name)}" />` : ""}
+    ${entry.image ? `<img class="entry-photo" src="${entry.image}" alt="${escapeHtml(t("photoFor", { name: entry.name }))}" />` : ""}
     <div class="entry-head">
       <div>
         <h3>${escapeHtml(entry.name)}</h3>
         ${entry.detail ? `<p class="detail">${escapeHtml(entry.detail)}</p>` : ""}
       </div>
       <div class="entry-actions">
-        <button class="icon-btn" data-action="edit-entry" data-entry="${entry.id}" title="Edit" type="button">Edit</button>
-        <button class="icon-btn" data-action="delete-entry" data-entry="${entry.id}" title="Delete" type="button">Delete</button>
+        <button class="icon-btn" data-action="edit-entry" data-entry="${entry.id}" title="${t("edit")}" type="button">${t("edit")}</button>
+        <button class="icon-btn" data-action="delete-entry" data-entry="${entry.id}" title="${t("delete")}" type="button">${t("delete")}</button>
       </div>
     </div>
     <div class="meta">
-      <span class="badge">${escapeHtml(entry.status)}</span>
+      <span class="badge">${escapeHtml(statusText(entry.status))}</span>
       ${info ? `<span class="deadline ${info.cls}">${info.text}</span>` : ""}
       ${plainDate ? `<span class="deadline">${plainDate}</span>` : ""}
-      ${entry.link ? `<a href="${escapeHtml(entry.link)}" target="_blank" rel="noopener">Open link ↗</a>` : ""}
+      ${entry.link ? `<a href="${escapeHtml(entry.link)}" target="_blank" rel="noopener">${t("openLink")}</a>` : ""}
     </div>
     ${entry.notes ? `<p class="notes-text">${escapeHtml(entry.notes)}</p>` : ""}
     ${isPortfolio ? "" : `
     ${progress ? `
       <div class="progress"><div style="width:${progress.pct}%"></div></div>
-      <span class="progress-label">Checklist: ${progress.done}/${progress.total} done (${progress.pct}%)</span>` : ""}
+      <span class="progress-label">${t("checklistLabel", { done: progress.done, total: progress.total, pct: progress.pct })}</span>` : ""}
     <ul class="checklist">${checklist}</ul>
     <form class="add-item" data-add-item="${entry.id}">
-      <input name="text" placeholder="Add a checklist item…" aria-label="New checklist item" />
-      <button class="btn btn-small" type="submit">Add</button>
+      <input name="text" placeholder="${t("addChecklistItem")}" aria-label="${t("newChecklistItem")}" />
+      <button class="btn btn-small" type="submit">${t("add")}</button>
     </form>`}
   </article>`;
 }
 
 function renderNotes() {
-  els.notesHint.textContent = SECTIONS[currentSection].notesHint +
-    " Drag a note by its handle to stick it on the page.";
+  els.notesHint.textContent = sectionText(currentSection, "notesHint") + t("dragHint");
   document.getElementById("notesTabCount").textContent =
     state.notes[currentSection].length;
   els.notes.innerHTML = state.notes[currentSection].map((note) => {
@@ -451,15 +669,15 @@ function renderNotes() {
     <div class="sticky" data-sticky="${note.id}"
          style="background:${color};color:${noteTextColor(color)}">
       <div class="sticky-drag" data-drag-note="${note.id}"
-           title="Drag onto the page" aria-label="Drag this note onto the page">Drag to page</div>
-      <textarea data-note="${note.id}" placeholder="Write a note…" aria-label="Sticky note">${escapeHtml(note.text)}</textarea>
+           title="${t("dragOntoPage")}" aria-label="${t("dragNoteAria")}">${t("dragToPage")}</div>
+      <textarea data-note="${note.id}" placeholder="${t("writeNote")}" aria-label="${t("stickyNotes")}">${escapeHtml(note.text)}</textarea>
       <div class="sticky-tools">
-        ${note.placed ? `<span class="on-page-badge">On page</span>
+        ${note.placed ? `<span class="on-page-badge">${t("onPage")}</span>
         <button class="icon-btn" data-action="return-note" data-note="${note.id}"
-                title="Take it off the page" type="button">Return</button>` : ""}
+                title="${t("takeOffPage")}" type="button">${t("return")}</button>` : ""}
         <button class="icon-btn" data-action="color-note" data-note="${note.id}"
-                title="Pick a color" aria-expanded="${pickerOpen}" type="button">Color</button>
-        <button class="icon-btn" data-action="delete-note" data-note="${note.id}" title="Delete note" type="button">✕</button>
+                title="${t("pickColor")}" aria-expanded="${pickerOpen}" type="button">${t("color")}</button>
+        <button class="icon-btn" data-action="delete-note" data-note="${note.id}" title="${t("deleteNote")}" type="button">✕</button>
       </div>
       ${pickerOpen ? `
       <div class="color-picker">
@@ -467,12 +685,12 @@ function renderNotes() {
           ${NOTE_COLORS.map((c) => `
             <button class="swatch ${c === color ? "selected" : ""}" type="button"
                     data-action="pick-color" data-note="${note.id}" data-color="${c}"
-                    style="background:${c}" title="${c}" aria-label="Use color ${c}"></button>`).join("")}
+                    style="background:${c}" title="${c}" aria-label="${t("useColor", { c })}"></button>`).join("")}
         </div>
         <label class="color-wheel">
           <input type="color" data-note-color="${note.id}" value="${color}"
-                 aria-label="Pick any color from the color wheel" />
-          <span>Color wheel — any RGB color</span>
+                 aria-label="${t("colorWheelAria")}" />
+          <span>${t("colorWheel")}</span>
         </label>
       </div>` : ""}
     </div>`;
@@ -494,14 +712,14 @@ function renderPlacedNotes() {
       <div class="placed-note" data-placed="${note.id}"
            style="background:${color};color:${noteTextColor(color)};
                   left:${note.placed.x}%;top:${note.placed.y}%">
-        <div class="placed-drag" data-drag-note="${note.id}" title="Drag to move">Drag</div>
-        <textarea data-note="${note.id}" placeholder="Write a note…"
-                  aria-label="Sticky note on page">${escapeHtml(note.text)}</textarea>
+        <div class="placed-drag" data-drag-note="${note.id}" title="${t("dragToMove")}">${t("drag")}</div>
+        <textarea data-note="${note.id}" placeholder="${t("writeNote")}"
+                  aria-label="${t("stickyOnPage")}">${escapeHtml(note.text)}</textarea>
         <div class="sticky-tools">
           <button class="icon-btn" data-action="return-note" data-note="${note.id}"
-                  title="Put it back in the drawer" type="button">Return</button>
+                  title="${t("putBackDrawer")}" type="button">${t("return")}</button>
           <button class="icon-btn" data-action="delete-note" data-note="${note.id}"
-                  title="Delete note" type="button">✕</button>
+                  title="${t("deleteNote")}" type="button">✕</button>
         </div>
       </div>`;
     }).join("");
@@ -516,19 +734,20 @@ function setSection(section) {
     if (item.dataset.section === section) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
   });
-  document.getElementById("pageTitle").textContent = SECTIONS[section].label;
-  document.getElementById("pageSubtitle").textContent = SECTIONS[section].subtitle;
-  document.getElementById("pageKicker").textContent = SECTIONS[section].kicker ?? "#thegoatedwebsiteofalltime";
-  document.title = `${SECTIONS[section].label} — #thegoatedwebsiteofalltime`;
+  document.getElementById("pageTitle").textContent = sectionText(section, "label");
+  document.getElementById("pageSubtitle").textContent = sectionText(section, "subtitle");
+  document.getElementById("pageKicker").textContent = sectionText(section, "kicker") ?? "#thegoatedwebsiteofalltime";
+  document.title = `${sectionText(section, "label")} — #thegoatedwebsiteofalltime`;
   const isHome = section === "home";
   document.getElementById("homeView").hidden = !isHome;
   document.getElementById("dashboard").hidden = !isHome;
   document.getElementById("toolbar").hidden = isHome;
   document.getElementById("entriesSection").hidden = isHome;
-  els.addEntryBtn.textContent = SECTIONS[section].addLabel ?? "";
+  els.addEntryBtn.textContent = sectionText(section, "addLabel") ?? "";
   els.statusFilter.innerHTML =
-    `<option value="">${SECTIONS[section].isPortfolio ? "All categories" : "All statuses"}</option>` +
-    SECTIONS[section].statuses.map((s) => `<option>${escapeHtml(s)}</option>`).join("");
+    `<option value="">${SECTIONS[section].isPortfolio ? t("allCategories") : t("allStatuses")}</option>` +
+    SECTIONS[section].statuses.map((s) =>
+      `<option value="${escapeHtml(s)}">${escapeHtml(statusText(s))}</option>`).join("");
   els.search.value = "";
   render();
   playPageEnterAnimation();
@@ -548,7 +767,7 @@ function playPageEnterAnimation() {
   pageEnterTimer = setTimeout(() => wrap.classList.remove("page-enter"), 1000);
 }
 
-document.querySelectorAll(".nav-item").forEach((item) => {
+document.querySelectorAll(".nav-item[data-section]").forEach((item) => {
   item.addEventListener("click", () => setSection(item.dataset.section));
 });
 
@@ -568,7 +787,7 @@ const sidebarToggle = document.getElementById("sidebarToggle");
 function setSidebarCollapsed(collapsed) {
   appShell.classList.toggle("sidebar-collapsed", collapsed);
   sidebarToggle.textContent = collapsed ? "▶" : "◀";
-  sidebarToggle.title = collapsed ? "Expand menu" : "Collapse menu";
+  sidebarToggle.title = collapsed ? t("expandMenu") : t("collapseMenu");
   sidebarToggle.setAttribute("aria-label", sidebarToggle.title);
   sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
   try { localStorage.setItem(SIDEBAR_KEY, collapsed ? "1" : "0"); } catch {}
@@ -613,7 +832,7 @@ document.addEventListener("pointerdown", (event) => {
   ghost.className = "placed-note drag-ghost";
   ghost.style.background = color;
   ghost.style.color = noteTextColor(color);
-  ghost.textContent = note.text || "Sticky note";
+  ghost.textContent = note.text || t("stickyNotes");
   document.body.appendChild(ghost);
 
   const startX = event.clientX, startY = event.clientY;
@@ -697,7 +916,7 @@ document.getElementById("fImage").addEventListener("change", async (event) => {
     pendingImage = await readImageFile(file);
     updateImagePreview();
   } catch {
-    alert("That image couldn't be loaded. Try a JPG or PNG photo.");
+    alert(t("imageError"));
   }
 });
 document.getElementById("removeImageBtn").addEventListener("click", () => {
@@ -708,19 +927,21 @@ document.getElementById("removeImageBtn").addEventListener("click", () => {
 
 function openEntryDialog(entry) {
   const cfg = SECTIONS[currentSection];
+  const label = sectionText(currentSection, "label");
   document.getElementById("entryDialogTitle").textContent =
-    entry ? `Edit — ${cfg.label}` : `Add — ${cfg.label}`;
-  document.getElementById("fNameLabel").textContent = cfg.nameLabel;
-  document.getElementById("fDetailLabel").textContent = cfg.detailLabel;
-  document.getElementById("fName").placeholder = cfg.namePlaceholder;
-  document.getElementById("fDetail").placeholder = cfg.detailPlaceholder;
+    entry ? t("editTitle", { label }) : t("addTitle", { label });
+  document.getElementById("fNameLabel").textContent = sectionText(currentSection, "nameLabel");
+  document.getElementById("fDetailLabel").textContent = sectionText(currentSection, "detailLabel");
+  document.getElementById("fName").placeholder = sectionText(currentSection, "namePlaceholder");
+  document.getElementById("fDetail").placeholder = sectionText(currentSection, "detailPlaceholder");
   document.getElementById("fStatus").innerHTML =
-    cfg.statuses.map((s) => `<option>${escapeHtml(s)}</option>`).join("");
-  document.getElementById("fDateLabel").textContent = cfg.dateLabel ?? "Deadline";
-  document.getElementById("fStatusLabel").textContent = cfg.statusLabel ?? "Status";
+    cfg.statuses.map((s) =>
+      `<option value="${escapeHtml(s)}">${escapeHtml(statusText(s))}</option>`).join("");
+  document.getElementById("fDateLabel").textContent = sectionText(currentSection, "dateLabel") ?? t("deadline");
+  document.getElementById("fStatusLabel").textContent = sectionText(currentSection, "statusLabel") ?? t("status");
   document.getElementById("fLinkLabel").textContent =
-    cfg.linkLabel ?? "Link (application portal, posting, etc.)";
-  document.getElementById("fNotesLabel").textContent = cfg.notesLabel ?? "Notes";
+    sectionText(currentSection, "linkLabel") ?? t("linkLabel");
+  document.getElementById("fNotesLabel").textContent = sectionText(currentSection, "notesLabel") ?? t("notes");
   document.getElementById("imageRow").style.display = cfg.isPortfolio ? "" : "none";
   document.getElementById("starterRow").style.display =
     entry || cfg.isPortfolio ? "none" : "";
@@ -761,7 +982,7 @@ form.addEventListener("submit", (event) => {
     if (entry) Object.assign(entry, values);
   } else {
     const starter = document.getElementById("fStarter").checked
-      ? SECTIONS[currentSection].starterChecklist.map((text) => ({ id: uid(), text, done: false }))
+      ? starterText(currentSection).map((text) => ({ id: uid(), text, done: false }))
       : [];
     state.entries[currentSection].push({ id: uid(), ...values, checklist: starter });
   }
@@ -787,7 +1008,7 @@ document.addEventListener("click", (event) => {
   const entry = entries.find((e) => e.id === entryId);
 
   if (action === "edit-entry" && entry) openEntryDialog(entry);
-  if (action === "delete-entry" && entry && confirm(`Delete "${entry.name}" and its checklist?`)) {
+  if (action === "delete-entry" && entry && confirm(t("deleteConfirm", { name: entry.name }))) {
     state.entries[currentSection] = entries.filter((e) => e.id !== entryId);
   }
   if (action === "delete-item" && entry) {
@@ -877,7 +1098,7 @@ function loadSampleData() {
   };
   const mk = (section, name, detail, deadline, status, doneCount) => ({
     id: uid(), name, detail, deadline, status, link: "", notes: "",
-    checklist: SECTIONS[section].starterChecklist.map((text, i) => ({
+    checklist: starterText(section).map((text, i) => ({
       id: uid(), text, done: i < doneCount,
     })),
   });
@@ -923,14 +1144,68 @@ document.getElementById("importInput").addEventListener("change", async (event) 
   try {
     const parsed = JSON.parse(await file.text());
     if (!parsed.entries || !parsed.notes) throw new Error("bad format");
-    if (!confirm("Replace your current data with the imported file?")) return;
+    if (!confirm(t("importConfirm"))) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
     state = load();
     render();
   } catch {
-    alert("That file doesn't look like an #thegoatedwebsiteofalltime export.");
+    alert(t("importError"));
   }
   event.target.value = "";
 });
 
+/* ---------- settings popup + language toggle ---------- */
+
+const settingsDialog = document.getElementById("settingsDialog");
+
+function applyStaticLanguage() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  });
+  document.querySelectorAll(".nav-item[data-section]").forEach((item) => {
+    item.title = sectionText(item.dataset.section, "label");
+  });
+  document.getElementById("settingsBtn").title = t("settings");
+  document.querySelectorAll(".lang-option").forEach((btn) => {
+    const active = btn.dataset.lang === lang;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+  setSidebarCollapsed(appShell.classList.contains("sidebar-collapsed"));
+}
+
+function setLanguage(next) {
+  lang = next === "es" ? "es" : "en";
+  try { localStorage.setItem(LANG_KEY, lang); } catch {}
+  const query = els.search.value;
+  applyStaticLanguage();
+  setSection(currentSection); // re-renders every dynamic string
+  els.search.value = query;
+  if (currentSection !== "home") renderEntries();
+}
+
+document.getElementById("settingsBtn").addEventListener("click", () => {
+  applyStaticLanguage();
+  settingsDialog.showModal();
+});
+document.getElementById("closeSettingsBtn").addEventListener("click", () =>
+  settingsDialog.close());
+settingsDialog.addEventListener("click", (event) => {
+  if (event.target === settingsDialog) settingsDialog.close();
+});
+document.querySelectorAll(".lang-option").forEach((btn) => {
+  btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+});
+
+applyStaticLanguage();
 setSection("home");
