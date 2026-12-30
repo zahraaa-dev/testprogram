@@ -497,6 +497,21 @@ function setSection(section) {
     SECTIONS[section].statuses.map((s) => `<option>${escapeHtml(s)}</option>`).join("");
   els.search.value = "";
   render();
+  playPageEnterAnimation();
+}
+
+/* Replay the subtle load-in animation whenever a page is opened.
+   The class is removed once it finishes so later re-renders on the
+   same page (checking a checklist item, searching) don't replay it. */
+let pageEnterTimer = null;
+function playPageEnterAnimation() {
+  const wrap = document.querySelector(".main-wrap");
+  if (!wrap) return;
+  wrap.classList.remove("page-enter");
+  void wrap.offsetWidth; // restart the animation
+  wrap.classList.add("page-enter");
+  clearTimeout(pageEnterTimer);
+  pageEnterTimer = setTimeout(() => wrap.classList.remove("page-enter"), 1000);
 }
 
 document.querySelectorAll(".nav-item").forEach((item) => {
