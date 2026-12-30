@@ -93,6 +93,7 @@
             <option value="progress" data-i18n="sortProgress">Sort: checklist progress</option>
           </select>
           <button id="addEntryBtn" class="btn btn-primary" type="button">+ Add application</button>
+          <button id="commonAppBtn" class="btn" type="button" data-i18n="importCommonApp" hidden>Import from Common App</button>
         </section>
 
         <section data-i18n-aria="applications" aria-label="Applications" id="entriesSection">
@@ -146,6 +147,36 @@
         <button type="button" class="lang-option" data-lang="en" aria-pressed="true">English</button>
         <button type="button" class="lang-option" data-lang="es" aria-pressed="false">Español</button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog id="commonAppDialog" class="common-app-dialog" aria-labelledby="commonAppTitle">
+    <div class="settings-head">
+      <h2 id="commonAppTitle" data-i18n="importCommonAppTitle">Import your Common App college list</h2>
+      <button id="closeCommonAppBtn" class="icon-btn" type="button"
+              data-i18n-title="close" data-i18n-aria="close" title="Close" aria-label="Close">✕</button>
+    </div>
+    <p class="common-app-hint" data-i18n="importCommonAppHint">
+      In Common App, open My Colleges, select your college list, copy it, and paste it below.
+      A plain list with one college per line works too. Nothing is sent anywhere — the list is read right here in your browser.
+    </p>
+    <label><span data-i18n="pasteCollegeList">Paste your college list</span>
+      <textarea id="commonAppText" rows="8" data-i18n-placeholder="pasteCollegeListPlaceholder"
+                placeholder="e.g.&#10;Boston University&#10;Northeastern University&#10;University of Massachusetts Amherst"></textarea>
+    </label>
+    <div id="commonAppPreview" class="common-app-preview" aria-live="polite"></div>
+    <div class="form-row">
+      <label><span data-i18n="importStatus">Status for imported colleges</span>
+        <select id="commonAppStatus"></select>
+      </label>
+      <label class="checkbox common-app-starter">
+        <input type="checkbox" id="commonAppStarter" checked />
+        <span data-i18n="starterLabel">Start with a starter checklist for this section</span>
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="cancelCommonAppBtn" data-i18n="cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="confirmCommonAppBtn" disabled>Add colleges</button>
     </div>
   </dialog>
 

@@ -166,6 +166,21 @@ const STRINGS = {
     importError: "That file doesn't look like an #thegoatedwebsiteofalltime export.",
     overdue: "{date} ({days}d overdue)", dueToday: "Due today ({date})",
     daysLeft: "{date} ({days}d left)",
+    importCommonApp: "Import from Common App",
+    importCommonAppTitle: "Import your Common App college list",
+    importCommonAppHint: "In Common App, open My Colleges, select your college list, copy it, and paste it below. A plain list with one college per line works too. Nothing is sent anywhere — the list is read right here in your browser.",
+    pasteCollegeList: "Paste your college list",
+    pasteCollegeListPlaceholder: "e.g.\nBoston University\nNortheastern University\nUniversity of Massachusetts Amherst",
+    importStatus: "Status for imported colleges",
+    importPreviewEmpty: "Paste your list above and the colleges we find will appear here for you to check before adding.",
+    importPreviewNone: "No college names found in that text yet. Try copying the list from My Colleges, or paste one college per line.",
+    importFound: "Found {n} college(s). Uncheck any you don't want, or fix a name before adding.",
+    alreadyAdded: "Already on your page",
+    deadlineFound: "deadline {date}",
+    addColleges: "Add {n} college(s)",
+    importedNote: "Imported from Common App list",
+    importDone: "Added {n} college(s) to your College Applications page.",
+    importSkipped: " Skipped {n} already on your page.",
   },
   es: {
     brandSmall: "Universidad · Prácticas · Ayuda", pages: "Páginas", profile: "Perfil",
@@ -224,6 +239,21 @@ const STRINGS = {
     importError: "Ese archivo no parece una exportación de #thegoatedwebsiteofalltime.",
     overdue: "{date} ({days} días de retraso)", dueToday: "Vence hoy ({date})",
     daysLeft: "{date} (quedan {days} días)",
+    importCommonApp: "Importar de Common App",
+    importCommonAppTitle: "Importa tu lista de universidades de Common App",
+    importCommonAppHint: "En Common App, abre My Colleges, selecciona tu lista de universidades, cópiala y pégala abajo. También funciona una lista simple con una universidad por línea. No se envía nada a ningún sitio: la lista se lee aquí mismo, en tu navegador.",
+    pasteCollegeList: "Pega tu lista de universidades",
+    pasteCollegeListPlaceholder: "ej.\nBoston University\nNortheastern University\nUniversity of Massachusetts Amherst",
+    importStatus: "Estado para las universidades importadas",
+    importPreviewEmpty: "Pega tu lista arriba y las universidades que encontremos aparecerán aquí para que las revises antes de agregarlas.",
+    importPreviewNone: "Todavía no se encontraron nombres de universidades en ese texto. Prueba a copiar la lista de My Colleges o pega una universidad por línea.",
+    importFound: "Se encontraron {n} universidad(es). Desmarca las que no quieras o corrige un nombre antes de agregarlas.",
+    alreadyAdded: "Ya está en tu página",
+    deadlineFound: "fecha límite {date}",
+    addColleges: "Agregar {n} universidad(es)",
+    importedNote: "Importada de la lista de Common App",
+    importDone: "Se agregaron {n} universidad(es) a tu página de solicitudes universitarias.",
+    importSkipped: " Se omitieron {n} que ya estaban en tu página.",
   },
 };
 
@@ -744,6 +774,7 @@ function setSection(section) {
   document.getElementById("toolbar").hidden = isHome;
   document.getElementById("entriesSection").hidden = isHome;
   els.addEntryBtn.textContent = sectionText(section, "addLabel") ?? "";
+  document.getElementById("commonAppBtn").hidden = section !== "college";
   els.statusFilter.innerHTML =
     `<option value="">${SECTIONS[section].isPortfolio ? t("allCategories") : t("allStatuses")}</option>` +
     SECTIONS[section].statuses.map((s) =>
@@ -1154,6 +1185,260 @@ document.getElementById("importInput").addEventListener("change", async (event) 
   event.target.value = "";
 });
 
+/* ---------- import college list pasted from Common App ----------
+   Common App only syncs lists with approved partner platforms, so
+   instead the student copies their My Colleges list and pastes it
+   here. Parsing happens entirely in the browser; a preview lets the
+   student uncheck or rename anything before it is added. */
+
+const commonAppDialog = document.getElementById("commonAppDialog");
+const commonAppText = document.getElementById("commonAppText");
+let parsedImport = [];
+
+/* Lines Common App's interface adds around the actual college names. */
+const IMPORT_IGNORE = new Set([
+  "my colleges", "college search", "dashboard", "common app", "common application",
+  "overview", "application", "applications", "writing supplement", "writing supplements",
+  "recommendations", "recommenders", "college information", "requirements",
+  "review and submit", "review and submit application", "submit", "submitted",
+  "in progress", "not started", "complete", "incomplete", "started",
+  "early decision", "early action", "regular decision", "rolling admission",
+  "rolling", "priority", "deadline", "deadlines", "application deadline",
+  "application fee", "fee waiver", "remove", "remove college", "add", "add college",
+  "college", "colleges", "university", "name", "status", "plan", "decision plan",
+  "location", "type", "test policy", "acceptance rate", "financial aid",
+  "questions", "essays", "supplement", "supplements", "forms", "school forms",
+  "teacher evaluations", "counselor", "advisor", "profile", "education",
+  "testing", "activities", "writing", "courses & grades", "home", "explore",
+  "apply", "plan", "decide", "sign out", "log out", "help", "settings",
+  "my common application", "college list", "your colleges", "search",
+]);
+
+const IMPORT_MONTHS = {
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7,
+  august: 8, september: 9, october: 10, november: 11, december: 12,
+  jan: 1, feb: 2, mar: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9,
+  oct: 10, nov: 11, dec: 12,
+};
+
+function importDateFrom(text) {
+  const named = text.match(
+    /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i);
+  const numeric = text.match(/\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b/);
+  let year, month, day;
+  if (named) {
+    month = IMPORT_MONTHS[named[1].toLowerCase()];
+    day = Number(named[2]);
+    year = Number(named[3]);
+  } else if (numeric) {
+    month = Number(numeric[1]);
+    day = Number(numeric[2]);
+    year = Number(numeric[3]);
+  } else return "";
+  if (month < 1 || month > 12 || day < 1 || day > 31) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+function importPlanFrom(text) {
+  const match = text.match(
+    /\b(Early Decision(?:\s*(?:I{1,2}|1|2))?|Early Action|Regular Decision|Rolling Admission|Priority(?:\s+Deadline)?)\b/i);
+  if (!match) return "";
+  return match[1].replace(/\s+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/\bIi\b/, "II").replace(/\bI\b/, "I");
+}
+
+function importStatusFrom(text) {
+  if (/\bsubmitted\b/i.test(text)) return "Submitted";
+  if (/\bin progress\b/i.test(text)) return "In progress";
+  if (/\bnot started\b/i.test(text)) return "Researching";
+  return "";
+}
+
+function cleanImportName(line) {
+  let name = line
+    .replace(/^[\s•·\-–—*]+/, "")
+    .replace(/^\d{1,2}[.)]\s*/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  // "Boston University - Boston, MA" -> "Boston University"
+  name = name.replace(/\s+[-–—]\s+[^,]+,\s*[A-Z]{2}$/, "");
+  name = name.replace(/[,;:]$/, "").trim();
+  return name;
+}
+
+function isImportCandidate(name) {
+  if (name.length < 3 || name.length > 90) return false;
+  if (!/[A-Za-z]/.test(name)) return false;
+  if (/[@$%]|https?:|www\./i.test(name)) return false;
+  const lower = name.toLowerCase();
+  if (IMPORT_IGNORE.has(lower)) return false;
+  if (/^(deadline|due|application fee|fee|submitted|status|plan)\b/i.test(name)) return false;
+  if (importDateFrom(name) && name.replace(/[^A-Za-z]/g, "").length < 12) return false;
+  if (/^[^,]+,\s*[A-Z]{2}$/.test(name)) return false; // a bare "City, ST" line
+  if (/\b(university|college|institute|school|academy|conservatory|polytechnic|seminary)\b/i.test(name)) return true;
+  // Plain lists may hold names without a keyword ("MIT", "Caltech",
+  // "The Cooper Union"): accept short, name-like lines.
+  const words = name.split(" ");
+  return words.length <= 7 && /^[A-Z0-9]/.test(name) && !/[.!?]$/.test(name);
+}
+
+function normalizeCollegeName(name) {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function parseCollegeList(text) {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const found = [];
+  let current = null;
+  for (const rawLine of lines) {
+    // Tab-separated rows (spreadsheet-style paste): first cell is the
+    // college, the rest is context like plan / deadline / status.
+    const cells = rawLine.split("\t").map((c) => c.trim()).filter(Boolean);
+    const name = cleanImportName(cells[0] ?? "");
+    if (isImportCandidate(name)) {
+      current = { name, deadline: "", status: "", plan: "" };
+      found.push(current);
+      const context = cells.slice(1).join(" ");
+      if (context) applyImportContext(current, context);
+    } else if (current) {
+      // Lines under a college in a copied dashboard (deadline, plan,
+      // status) belong to that college.
+      applyImportContext(current, rawLine);
+    }
+  }
+  const existing = new Set(state.entries.college.map((e) => normalizeCollegeName(e.name)));
+  const seen = new Set();
+  return found.filter((item) => {
+    const key = normalizeCollegeName(item.name);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    item.duplicate = existing.has(key);
+    item.selected = !item.duplicate;
+    return true;
+  });
+}
+
+function applyImportContext(item, text) {
+  if (!item.deadline) item.deadline = importDateFrom(text);
+  if (!item.plan) item.plan = importPlanFrom(text);
+  if (!item.status) item.status = importStatusFrom(text);
+}
+
+function renderCommonAppPreview() {
+  const preview = document.getElementById("commonAppPreview");
+  const confirmBtn = document.getElementById("confirmCommonAppBtn");
+  if (!commonAppText.value.trim()) {
+    preview.innerHTML = `<p class="common-app-empty">${t("importPreviewEmpty")}</p>`;
+  } else if (!parsedImport.length) {
+    preview.innerHTML = `<p class="common-app-empty">${t("importPreviewNone")}</p>`;
+  } else {
+    preview.innerHTML = `
+      <p class="common-app-found">${t("importFound", { n: parsedImport.length })}</p>
+      <ul class="common-app-list">
+        ${parsedImport.map((item, i) => `
+          <li class="${item.duplicate ? "duplicate" : ""}">
+            <label class="checkbox">
+              <input type="checkbox" data-import-check="${i}"
+                     ${item.selected ? "checked" : ""} ${item.duplicate ? "disabled" : ""} />
+            </label>
+            <input type="text" data-import-name="${i}" value="${escapeHtml(item.name)}"
+                   ${item.duplicate ? "disabled" : ""} aria-label="${escapeHtml(item.name)}" />
+            <span class="common-app-meta">
+              ${item.duplicate ? t("alreadyAdded") : ""}
+              ${item.plan ? escapeHtml(item.plan) : ""}
+              ${item.deadline ? t("deadlineFound", {
+                date: new Date(item.deadline + "T00:00:00").toLocaleDateString(
+                  lang === "es" ? "es" : "en", { month: "short", day: "numeric", year: "numeric" }),
+              }) : ""}
+              ${item.status ? escapeHtml(statusText(item.status)) : ""}
+            </span>
+          </li>`).join("")}
+      </ul>`;
+  }
+  const count = parsedImport.filter((i) => i.selected && !i.duplicate).length;
+  confirmBtn.disabled = count === 0;
+  confirmBtn.textContent = t("addColleges", { n: count });
+}
+
+function refreshCommonAppLanguage() {
+  const select = document.getElementById("commonAppStatus");
+  const value = select.value || "In progress";
+  select.innerHTML = SECTIONS.college.statuses.map((s) =>
+    `<option value="${escapeHtml(s)}">${escapeHtml(statusText(s))}</option>`).join("");
+  select.value = value;
+  renderCommonAppPreview();
+}
+
+document.getElementById("commonAppBtn").addEventListener("click", () => {
+  commonAppText.value = "";
+  parsedImport = [];
+  document.getElementById("commonAppStarter").checked = true;
+  refreshCommonAppLanguage();
+  commonAppDialog.showModal();
+  commonAppText.focus();
+});
+document.getElementById("closeCommonAppBtn").addEventListener("click", () =>
+  commonAppDialog.close());
+document.getElementById("cancelCommonAppBtn").addEventListener("click", () =>
+  commonAppDialog.close());
+commonAppDialog.addEventListener("click", (event) => {
+  if (event.target === commonAppDialog) commonAppDialog.close();
+});
+
+commonAppText.addEventListener("input", () => {
+  parsedImport = parseCollegeList(commonAppText.value);
+  renderCommonAppPreview();
+});
+
+document.getElementById("commonAppPreview").addEventListener("input", (event) => {
+  const check = event.target.closest("[data-import-check]");
+  const nameInput = event.target.closest("[data-import-name]");
+  if (check) {
+    parsedImport[Number(check.dataset.importCheck)].selected = check.checked;
+    renderCommonAppPreview();
+  } else if (nameInput) {
+    const item = parsedImport[Number(nameInput.dataset.importName)];
+    item.name = nameInput.value.trim();
+    const existing = new Set(state.entries.college.map((e) => normalizeCollegeName(e.name)));
+    item.duplicate = existing.has(normalizeCollegeName(item.name));
+    if (item.duplicate) item.selected = false;
+    // Update only the confirm button here so typing keeps focus.
+    const count = parsedImport.filter((i) => i.selected && !i.duplicate && i.name).length;
+    const confirmBtn = document.getElementById("confirmCommonAppBtn");
+    confirmBtn.disabled = count === 0;
+    confirmBtn.textContent = t("addColleges", { n: count });
+  }
+});
+
+document.getElementById("confirmCommonAppBtn").addEventListener("click", () => {
+  const chosen = parsedImport.filter((i) => i.selected && !i.duplicate && i.name);
+  if (!chosen.length) return;
+  const fallbackStatus = document.getElementById("commonAppStatus").value;
+  const withStarter = document.getElementById("commonAppStarter").checked;
+  for (const item of chosen) {
+    state.entries.college.push({
+      id: uid(),
+      name: item.name,
+      detail: "",
+      deadline: item.deadline,
+      status: item.status || fallbackStatus,
+      link: "",
+      notes: t("importedNote") + (item.plan ? ` · ${item.plan}` : ""),
+      image: "",
+      checklist: withStarter
+        ? starterText("college").map((text) => ({ id: uid(), text, done: false }))
+        : [],
+    });
+  }
+  const skipped = parsedImport.filter((i) => i.duplicate).length;
+  save();
+  commonAppDialog.close();
+  setSection("college");
+  alert(t("importDone", { n: chosen.length }) +
+    (skipped ? t("importSkipped", { n: skipped }) : ""));
+});
+
 /* ---------- settings popup + language toggle ---------- */
 
 const settingsDialog = document.getElementById("settingsDialog");
@@ -1192,6 +1477,7 @@ function setLanguage(next) {
   setSection(currentSection); // re-renders every dynamic string
   els.search.value = query;
   if (currentSection !== "home") renderEntries();
+  refreshCommonAppLanguage();
 }
 
 document.getElementById("settingsBtn").addEventListener("click", () => {
