@@ -69,6 +69,7 @@ No build step or dependencies. Either:
 | `index.html` | Page structure                    |
 | `styles.css` | Styling                           |
 | `app.js`     | All app logic and data handling   |
+| `ROADMAP.md` | Plan for publishing with accounts |
 
 ## Ideas to extend
 
@@ -77,3 +78,9 @@ No build step or dependencies. Either:
 - Drag-and-drop sticky notes
 - Essay draft storage per college
 - A calendar view of all deadlines
+
+## Publishing
+
+This is currently a tester: data is saved in the visitor's browser only.
+See [ROADMAP.md](ROADMAP.md) for the plan to publish it as an application
+with user accounts, sign-in, and synced, saveable progress.
