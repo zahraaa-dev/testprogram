@@ -440,7 +440,8 @@ function entryHtml(entry) {
 }
 
 function renderNotes() {
-  els.notesHint.textContent = SECTIONS[currentSection].notesHint;
+  els.notesHint.textContent = SECTIONS[currentSection].notesHint +
+    " Drag a note by its handle to stick it on the page.";
   document.getElementById("notesTabCount").textContent =
     state.notes[currentSection].length;
   els.notes.innerHTML = state.notes[currentSection].map((note) => {
@@ -449,8 +450,13 @@ function renderNotes() {
     return `
     <div class="sticky" data-sticky="${note.id}"
          style="background:${color};color:${noteTextColor(color)}">
+      <div class="sticky-drag" data-drag-note="${note.id}"
+           title="Drag onto the page" aria-label="Drag this note onto the page">Drag to page</div>
       <textarea data-note="${note.id}" placeholder="Write a note…" aria-label="Sticky note">${escapeHtml(note.text)}</textarea>
       <div class="sticky-tools">
+        ${note.placed ? `<span class="on-page-badge">On page</span>
+        <button class="icon-btn" data-action="return-note" data-note="${note.id}"
+                title="Take it off the page" type="button">Return</button>` : ""}
         <button class="icon-btn" data-action="color-note" data-note="${note.id}"
                 title="Pick a color" aria-expanded="${pickerOpen}" type="button">Color</button>
         <button class="icon-btn" data-action="delete-note" data-note="${note.id}" title="Delete note" type="button">✕</button>
@@ -471,6 +477,34 @@ function renderNotes() {
       </div>` : ""}
     </div>`;
   }).join("");
+  renderPlacedNotes();
+}
+
+/* Notes dragged out of the drawer, stuck on the current page.
+   Position is stored as a percentage of the window so it survives
+   resizing; notes only show on the page they belong to. */
+function renderPlacedNotes() {
+  const layer = document.getElementById("placedNotes");
+  if (!layer) return;
+  layer.innerHTML = state.notes[currentSection]
+    .filter((note) => note.placed)
+    .map((note) => {
+      const color = noteColorValue(note);
+      return `
+      <div class="placed-note" data-placed="${note.id}"
+           style="background:${color};color:${noteTextColor(color)};
+                  left:${note.placed.x}%;top:${note.placed.y}%">
+        <div class="placed-drag" data-drag-note="${note.id}" title="Drag to move">Drag</div>
+        <textarea data-note="${note.id}" placeholder="Write a note…"
+                  aria-label="Sticky note on page">${escapeHtml(note.text)}</textarea>
+        <div class="sticky-tools">
+          <button class="icon-btn" data-action="return-note" data-note="${note.id}"
+                  title="Put it back in the drawer" type="button">Return</button>
+          <button class="icon-btn" data-action="delete-note" data-note="${note.id}"
+                  title="Delete note" type="button">✕</button>
+        </div>
+      </div>`;
+    }).join("");
 }
 
 /* ---------- section switching ---------- */
@@ -565,6 +599,60 @@ drawerBackdrop.addEventListener("click", () => setNotesOpen(false));
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") setNotesOpen(false);
 });
+/* ---------- drag notes out onto the page ---------- */
+
+document.addEventListener("pointerdown", (event) => {
+  const handle = event.target.closest("[data-drag-note]");
+  if (!handle) return;
+  const note = state.notes[currentSection].find((n) => n.id === handle.dataset.dragNote);
+  if (!note) return;
+  event.preventDefault();
+
+  const color = noteColorValue(note);
+  const ghost = document.createElement("div");
+  ghost.className = "placed-note drag-ghost";
+  ghost.style.background = color;
+  ghost.style.color = noteTextColor(color);
+  ghost.textContent = note.text || "Sticky note";
+  document.body.appendChild(ghost);
+
+  const startX = event.clientX, startY = event.clientY;
+  let moved = false;
+  const place = (x, y) => {
+    ghost.style.left = `${x - 95}px`;
+    ghost.style.top = `${y - 16}px`;
+  };
+  place(startX, startY);
+  setNotesOpen(false); // slide the drawer away so the page is visible
+
+  const onMove = (e) => {
+    if (Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY) > 5) moved = true;
+    place(e.clientX, e.clientY);
+  };
+  const onUp = (e) => {
+    document.removeEventListener("pointermove", onMove);
+    document.removeEventListener("pointerup", onUp);
+    ghost.remove();
+    // A plain click on the handle sticks it in a default spot;
+    // a drag sticks it where it was dropped (unless dropped back
+    // on the notes tab at the right edge).
+    if (!moved) {
+      note.placed = { x: 62, y: 18 };
+    } else if (e.clientX < window.innerWidth - 48) {
+      note.placed = {
+        x: Math.min(88, Math.max(0, ((e.clientX - 95) / window.innerWidth) * 100)),
+        y: Math.min(86, Math.max(0, ((e.clientY - 16) / window.innerHeight) * 100)),
+      };
+    } else {
+      return; // dropped back on the tab: leave it as it was
+    }
+    save();
+    renderNotes();
+  };
+  document.addEventListener("pointermove", onMove);
+  document.addEventListener("pointerup", onUp);
+});
+
 els.search.addEventListener("input", renderEntries);
 els.statusFilter.addEventListener("change", renderEntries);
 els.sort.addEventListener("change", renderEntries);
@@ -702,6 +790,10 @@ document.addEventListener("click", (event) => {
   if (action === "delete-item" && entry) {
     entry.checklist = entry.checklist.filter((i) => i.id !== itemId);
   }
+  if (action === "return-note") {
+    const note = state.notes[currentSection].find((n) => n.id === noteId);
+    if (note) delete note.placed;
+  }
   if (action === "delete-note") {
     state.notes[currentSection] = state.notes[currentSection].filter((n) => n.id !== noteId);
   }
@@ -738,7 +830,7 @@ document.addEventListener("submit", (event) => {
 });
 
 /* sticky notes: save as you type, without re-rendering (keeps focus) */
-els.notes.addEventListener("input", (event) => {
+document.addEventListener("input", (event) => {
   const colorInput = event.target.closest("input[data-note-color]");
   if (colorInput) {
     const note = state.notes[currentSection].find(
@@ -747,11 +839,11 @@ els.notes.addEventListener("input", (event) => {
       note.color = colorInput.value;
       save();
       // Update the note in place so the color wheel stays open while picking.
-      const sticky = els.notes.querySelector(`[data-sticky="${note.id}"]`);
-      if (sticky) {
-        sticky.style.background = note.color;
-        sticky.style.color = noteTextColor(note.color);
-      }
+      document.querySelectorAll(`[data-sticky="${note.id}"], [data-placed="${note.id}"]`)
+        .forEach((el) => {
+          el.style.background = note.color;
+          el.style.color = noteTextColor(note.color);
+        });
     }
     return;
   }

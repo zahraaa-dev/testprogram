@@ -38,7 +38,10 @@ text.
   it and a drawer slides out where you can add notes, type in them,
   change their color with preset swatches or a full RGB color wheel
   (any color; text automatically switches dark/white for readability),
-  and delete them. Notes are saved per page.
+  and delete them. Notes are saved per page. Drag a note by its
+  "Drag to page" handle to stick it anywhere on its page (or click the
+  handle); drag it around the page to move it, edit it in place, and
+  use Return to put it back in the drawer. Its position is saved.
 - **Application checklists** — every application gets its own checklist.
   New applications can start with a starter checklist for their section;
   add your own items, check them off, and watch the progress bar.
@@ -75,7 +78,6 @@ No build step or dependencies. Either:
 
 - User accounts + a real database (so data syncs across devices)
 - Email/push deadline reminders
-- Drag-and-drop sticky notes
 - Essay draft storage per college
 - A calendar view of all deadlines
 
