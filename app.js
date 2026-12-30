@@ -780,7 +780,10 @@ document.addEventListener("click", (event) => {
   // making premade checklist items impossible to check off.
   if (btn.dataset.action === "toggle-item") return;
   const { action, entry: entryId, item: itemId, note: noteId } = btn.dataset;
-  const entries = state.entries[currentSection];
+  // The Main Page has notes but no entries list, so guard against
+  // undefined here — otherwise note buttons (Return/Delete/Color)
+  // would throw before their branch runs on that page.
+  const entries = state.entries[currentSection] ?? [];
   const entry = entries.find((e) => e.id === entryId);
 
   if (action === "edit-entry" && entry) openEntryDialog(entry);
