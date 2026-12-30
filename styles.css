@@ -890,18 +890,14 @@ dialog::before {
 .btn:active { transform: rotate(0deg) translate(1px, 2px); box-shadow: 0 1px 0 rgb(121 167 216 / 0.5); }
 .btn:disabled { opacity: 0.45; transform: none; box-shadow: none; cursor: default; }
 
-/* primary buttons: hatched blue-ink fill */
+/* primary buttons: solid blue-ink fill */
 .btn-primary {
-  background:
-    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.14) 0 3px, transparent 3px 7px),
-    var(--scribble-ink);
+  background: var(--scribble-ink);
   border-color: var(--scribble);
   color: #fff;
 }
 .btn-primary:hover {
-  background:
-    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.2) 0 3px, transparent 3px 7px),
-    var(--scribble-light);
+  background: var(--scribble-light);
   color: #fff;
 }
 .btn-ghost { border-style: dashed; border-color: var(--scribble-light); color: var(--scribble); }
@@ -935,9 +931,7 @@ dialog::before {
   transform: rotate(-0.4deg);
 }
 .nav-item.active {
-  background:
-    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.14) 0 3px, transparent 3px 7px),
-    var(--scribble-ink);
+  background: var(--scribble-ink);
   border-color: var(--scribble);
   color: #fff;
   box-shadow: 2px 3px 0 rgb(121 167 216 / 0.5);
@@ -965,9 +959,7 @@ dialog::before {
 .lang-option { border-color: transparent; color: var(--scribble); }
 .lang-option:hover { background: var(--scribble-soft); transform: rotate(-0.6deg); }
 .lang-option.active {
-  background:
-    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.14) 0 3px, transparent 3px 7px),
-    var(--scribble-ink);
+  background: var(--scribble-ink);
   border-color: var(--scribble);
   color: #fff;
 }
@@ -1117,14 +1109,10 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: default; transform: non
 .progress-label { color: var(--scribble-ink); }
 /* primary / active fills stay opaque deep blue (after the opaque-white rules above) */
 .btn-primary, .nav-item.active, .lang-option.active {
-  background:
-    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.14) 0 3px, transparent 3px 7px),
-    var(--scribble-ink);
+  background: var(--scribble-ink);
   color: #ffffff;
 }
 .btn-primary:hover {
-  background:
-    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.2) 0 3px, transparent 3px 7px),
-    var(--scribble);
+  background: var(--scribble);
   color: #ffffff;
 }
