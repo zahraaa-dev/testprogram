@@ -697,3 +697,38 @@ dialog::before {
 @media (prefers-reduced-motion: reduce) {
   .widget, .stat { animation: none; }
 }
+
+
+/* Same load-in animation on every page: header, toolbar, cards */
+.main-wrap.page-enter .topbar,
+.main-wrap.page-enter .toolbar,
+.main-wrap.page-enter .entry,
+.main-wrap.page-enter .empty {
+  animation: widget-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.main-wrap.page-enter .toolbar { animation-delay: 40ms; }
+.main-wrap.page-enter .entries .entry:nth-child(1) { animation-delay: 80ms; }
+.main-wrap.page-enter .entries .entry:nth-child(2) { animation-delay: 120ms; }
+.main-wrap.page-enter .entries .entry:nth-child(3) { animation-delay: 160ms; }
+.main-wrap.page-enter .entries .entry:nth-child(4) { animation-delay: 200ms; }
+.main-wrap.page-enter .entries .entry:nth-child(5) { animation-delay: 240ms; }
+.main-wrap.page-enter .entries .entry:nth-child(6) { animation-delay: 280ms; }
+.main-wrap.page-enter .empty { animation-delay: 80ms; }
+
+/* Sidebar eases in once when the app first loads */
+.brand, .nav-item {
+  animation: widget-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.side-nav .nav-item:nth-of-type(2) { animation-delay: 40ms; }
+.side-nav .nav-item:nth-of-type(3) { animation-delay: 80ms; }
+.side-nav .nav-item:nth-of-type(4) { animation-delay: 120ms; }
+.side-nav .nav-item:nth-of-type(5) { animation-delay: 160ms; }
+.side-nav-bottom .nav-item { animation-delay: 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .main-wrap.page-enter .topbar,
+  .main-wrap.page-enter .toolbar,
+  .main-wrap.page-enter .entry,
+  .main-wrap.page-enter .empty,
+  .brand, .nav-item { animation: none; }
+}
