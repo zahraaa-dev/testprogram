@@ -6,8 +6,18 @@
    on every application. Data lives in localStorage. */
 
 const SECTIONS = {
+  home: {
+    label: "Main Page",
+    subtitle: "Everything at a glance — deadlines, applications, checklists, portfolio, and notes, condensed into widgets.",
+    kicker: "Welcome back",
+    notesHint: "General sticky notes — anything that doesn't belong to one page.",
+    statuses: [],
+    starterChecklist: [],
+    isHome: true,
+  },
   college: {
     label: "College Applications",
+    kicker: "Applications",
     subtitle: "Your college application database — schools, deadlines, essays, and checklists.",
     nameLabel: "College / university name",
     namePlaceholder: "e.g. State University",
@@ -29,6 +39,7 @@ const SECTIONS = {
   },
   internship: {
     label: "Internship Applications",
+    kicker: "Applications",
     subtitle: "Your internship application database — companies, roles, deadlines, and checklists.",
     nameLabel: "Company / organization",
     namePlaceholder: "e.g. Acme Labs",
@@ -49,6 +60,7 @@ const SECTIONS = {
   },
   aid: {
     label: "Financial Aid",
+    kicker: "Applications",
     subtitle: "Your financial aid database — FAFSA, scholarships, grants, and renewal dates.",
     nameLabel: "Program / scholarship name",
     namePlaceholder: "e.g. FAFSA, Local Rotary Scholarship",
@@ -69,6 +81,7 @@ const SECTIONS = {
   },
   portfolio: {
     label: "My Portfolio",
+    kicker: "Profile",
     subtitle: "Document your projects, research, extracurriculars, past internships, and accomplishments — so they're ready when college applications ask.",
     nameLabel: "Title",
     namePlaceholder: "e.g. Robotics club — regional finalist",
@@ -113,12 +126,12 @@ function noteTextColor(hex) {
 const STORAGE_KEY = "application-hq-v1";
 
 let state = load();
-let currentSection = "college";
+let currentSection = "home";
 
 function emptyState() {
   return {
     entries: { college: [], internship: [], aid: [], portfolio: [] },
-    notes: { college: [], internship: [], aid: [], portfolio: [] },
+    notes: { home: [], college: [], internship: [], aid: [], portfolio: [] },
   };
 }
 
@@ -130,6 +143,8 @@ function load() {
     const base = emptyState();
     for (const key of Object.keys(base.entries)) {
       if (Array.isArray(parsed.entries?.[key])) base.entries[key] = parsed.entries[key];
+    }
+    for (const key of Object.keys(base.notes)) {
       if (Array.isArray(parsed.notes?.[key])) base.notes[key] = parsed.notes[key];
     }
     return base;
@@ -190,14 +205,15 @@ const els = {
 
 function render() {
   renderDashboard();
-  renderEntries();
+  if (currentSection === "home") renderHome();
+  else renderEntries();
   renderNotes();
 }
 
 function renderDashboard() {
   for (const key of Object.keys(SECTIONS)) {
     const badge = document.querySelector(`[data-count="${key}"]`);
-    if (badge) badge.textContent = state.entries[key].length;
+    if (badge && state.entries[key]) badge.textContent = state.entries[key].length;
   }
   document.getElementById("notesTabCount").textContent =
     state.notes[currentSection].length;
@@ -221,6 +237,136 @@ function renderDashboard() {
   document.getElementById("statNext").textContent = upcoming.length
     ? `${upcoming[0].entry.name} — ${upcoming[0].info.text.replace(/^[^ ]+ /, "")}`
     : "—";
+}
+
+
+/* ---------- main page widgets ---------- */
+
+const SECTION_ICONS = { college: "🎓", internship: "💼", aid: "💰", portfolio: "🌟", home: "🏠" };
+
+function widgetShell(title, icon, body, gotoSection) {
+  return `
+  <article class="widget">
+    <div class="widget-head">
+      <h2><span aria-hidden="true">${icon}</span> ${title}</h2>
+      ${gotoSection ? `<button class="btn btn-small btn-ghost" type="button" data-goto="${gotoSection}">Open page →</button>` : ""}
+    </div>
+    ${body}
+  </article>`;
+}
+
+function miniEntryRow(section, entry) {
+  const info = section === "portfolio" ? null : deadlineInfo(entry.deadline);
+  return `
+    <li>
+      <button class="mini-row" type="button" data-goto="${section}">
+        <span class="mini-name">${escapeHtml(entry.name)}</span>
+        <span class="badge">${escapeHtml(entry.status)}</span>
+        ${info ? `<span class="deadline ${info.cls}">${info.text}</span>` : ""}
+      </button>
+    </li>`;
+}
+
+function sectionWidget(section) {
+  const cfg = SECTIONS[section];
+  const entries = state.entries[section];
+  const sorted = [...entries].sort((a, b) =>
+    (a.deadline || "9999").localeCompare(b.deadline || "9999"));
+  const items = entries.flatMap((e) => e.checklist);
+  const done = items.filter((i) => i.done).length;
+  const body = entries.length ? `
+    <p class="widget-stat"><strong>${entries.length}</strong> tracked
+      ${items.length ? `· checklist ${done}/${items.length} done` : ""}</p>
+    <ul class="mini-list">${sorted.slice(0, 3).map((e) => miniEntryRow(section, e)).join("")}</ul>
+    ${entries.length > 3 ? `<p class="widget-more">+ ${entries.length - 3} more on the page</p>` : ""}`
+    : `<p class="widget-empty">Nothing here yet.</p>
+       <button class="btn btn-small" type="button" data-quick-add="${section}">${cfg.addLabel}</button>`;
+  return widgetShell(cfg.label, SECTION_ICONS[section], body, section);
+}
+
+function renderHome() {
+  const appSections = ["college", "internship", "aid"];
+  const all = appSections.flatMap((k) =>
+    state.entries[k].map((entry) => ({ section: k, entry })));
+
+  // Upcoming deadlines (overdue first, then soonest)
+  const dated = all
+    .map((x) => ({ ...x, info: deadlineInfo(x.entry.deadline) }))
+    .filter((x) => x.info)
+    .sort((a, b) => a.info.days - b.info.days)
+    .slice(0, 5);
+  const deadlinesBody = dated.length ? `
+    <ul class="mini-list">${dated.map(({ section, entry, info }) => `
+      <li><button class="mini-row" type="button" data-goto="${section}">
+        <span aria-hidden="true">${SECTION_ICONS[section]}</span>
+        <span class="mini-name">${escapeHtml(entry.name)}</span>
+        <span class="deadline ${info.cls}">${info.text}</span>
+      </button></li>`).join("")}</ul>`
+    : `<p class="widget-empty">No deadlines yet — add an application with a deadline and it will show up here.</p>`;
+
+  // Checklist progress per section
+  const progressRows = appSections.map((k) => {
+    const items = state.entries[k].flatMap((e) => e.checklist);
+    const done = items.filter((i) => i.done).length;
+    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+    return `
+      <div class="widget-progress">
+        <span>${SECTION_ICONS[k]} ${SECTIONS[k].label}</span>
+        <span>${items.length ? `${done}/${items.length} (${pct}%)` : "no items"}</span>
+      </div>
+      <div class="progress"><div style="width:${pct}%"></div></div>`;
+  }).join("");
+
+  // Portfolio snapshot
+  const portfolio = [...state.entries.portfolio]
+    .sort((a, b) => (b.deadline || "").localeCompare(a.deadline || ""));
+  const categories = {};
+  for (const item of portfolio) categories[item.status] = (categories[item.status] ?? 0) + 1;
+  const portfolioBody = portfolio.length ? `
+    <p class="widget-stat"><strong>${portfolio.length}</strong> achievements documented</p>
+    <p class="widget-chips">${Object.entries(categories)
+      .map(([c, n]) => `<span class="badge">${escapeHtml(c)} · ${n}</span>`).join(" ")}</p>
+    <ul class="mini-list">${portfolio.slice(0, 3).map((e) => miniEntryRow("portfolio", e)).join("")}</ul>`
+    : `<p class="widget-empty">No achievements documented yet — projects, papers, extracurriculars, and past internships belong here.</p>
+       <button class="btn btn-small" type="button" data-quick-add="portfolio">+ Add portfolio item</button>`;
+
+  // Sticky notes across all pages
+  const allNotes = Object.entries(state.notes).flatMap(([section, notes]) =>
+    notes.map((note) => ({ section, note })));
+  const notesBody = allNotes.length ? `
+    <p class="widget-stat"><strong>${allNotes.length}</strong> notes across all pages</p>
+    <div class="mini-notes">${allNotes.slice(0, 4).map(({ section, note }) => `
+      <button class="mini-note" type="button" data-open-notes="${section}"
+              style="background:${noteColorValue(note)};color:${noteTextColor(noteColorValue(note))}">
+        <span>${escapeHtml(note.text || "(empty note)")}</span>
+        <small>${SECTION_ICONS[section]} ${SECTIONS[section].label}</small>
+      </button>`).join("")}</div>`
+    : `<p class="widget-empty">No sticky notes yet. Open the 📌 tab on the right to add one.</p>`;
+
+  // Quick add
+  const quickBody = `
+    <div class="quick-add">
+      ${[...appSections, "portfolio"].map((k) => `
+        <button class="btn" type="button" data-quick-add="${k}">
+          ${SECTION_ICONS[k]} ${SECTIONS[k].addLabel.replace("+ ", "")}
+        </button>`).join("")}
+    </div>
+    ${all.length === 0 && portfolio.length === 0 ? `
+      <p class="widget-empty">New here? <button class="btn btn-small" type="button" id="homeSampleBtn">Load sample data</button>
+      to see the widgets filled in.</p>` : ""}`;
+
+  document.getElementById("homeWidgets").innerHTML = [
+    widgetShell("Upcoming deadlines", "⏰", deadlinesBody),
+    sectionWidget("college"),
+    sectionWidget("internship"),
+    sectionWidget("aid"),
+    widgetShell("Checklist progress", "✅", progressRows),
+    widgetShell("My Portfolio", "🌟", portfolioBody, "portfolio"),
+    widgetShell("Sticky notes", "📌", notesBody),
+    widgetShell("Quick add", "✏️", quickBody),
+  ].join("");
+
+  document.getElementById("homeSampleBtn")?.addEventListener("click", loadSampleData);
 }
 
 function visibleEntries() {
@@ -352,8 +498,14 @@ function setSection(section) {
   });
   document.getElementById("pageTitle").textContent = SECTIONS[section].label;
   document.getElementById("pageSubtitle").textContent = SECTIONS[section].subtitle;
+  document.getElementById("pageKicker").textContent = SECTIONS[section].kicker ?? "Application HQ";
   document.title = `${SECTIONS[section].label} — Application HQ`;
-  els.addEntryBtn.textContent = SECTIONS[section].addLabel;
+  const isHome = section === "home";
+  document.getElementById("homeView").hidden = !isHome;
+  document.getElementById("dashboard").hidden = !isHome;
+  document.getElementById("toolbar").hidden = isHome;
+  document.getElementById("entriesSection").hidden = isHome;
+  els.addEntryBtn.textContent = SECTIONS[section].addLabel ?? "";
   els.statusFilter.innerHTML =
     `<option value="">${SECTIONS[section].isPortfolio ? "All categories" : "All statuses"}</option>` +
     SECTIONS[section].statuses.map((s) => `<option>${escapeHtml(s)}</option>`).join("");
@@ -363,6 +515,15 @@ function setSection(section) {
 
 document.querySelectorAll(".nav-item").forEach((item) => {
   item.addEventListener("click", () => setSection(item.dataset.section));
+});
+
+document.getElementById("homeView").addEventListener("click", (event) => {
+  const goto = event.target.closest("[data-goto]");
+  if (goto) { setSection(goto.dataset.goto); return; }
+  const quick = event.target.closest("[data-quick-add]");
+  if (quick) { setSection(quick.dataset.quickAdd); openEntryDialog(null); return; }
+  const notes = event.target.closest("[data-open-notes]");
+  if (notes) { setSection(notes.dataset.openNotes); setNotesOpen(true); }
 });
 
 /* ---------- collapsible sidebar ---------- */
@@ -610,7 +771,7 @@ document.getElementById("addNoteBtn").addEventListener("click", () => {
 
 /* ---------- sample data, export, import ---------- */
 
-document.getElementById("sampleBtn")?.addEventListener("click", () => {
+function loadSampleData() {
   const inDays = (n) => {
     const d = new Date();
     d.setDate(d.getDate() + n);
@@ -646,7 +807,8 @@ document.getElementById("sampleBtn")?.addEventListener("click", () => {
   state.notes.aid.push({ id: uid(), text: "Gather tax forms before starting FAFSA.", color: "pink" });
   save();
   render();
-});
+}
+document.getElementById("sampleBtn")?.addEventListener("click", loadSampleData);
 
 document.getElementById("exportBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -673,4 +835,4 @@ document.getElementById("importInput").addEventListener("change", async (event) 
   event.target.value = "";
 });
 
-setSection("college");
+setSection("home");
