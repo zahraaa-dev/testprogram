@@ -20,8 +20,7 @@ text.
 - **Main Page** — the landing page condenses everything into widgets:
   upcoming deadlines across all sections, a summary card per page
   (college / internship / financial aid), checklist progress, a
-  portfolio snapshot with category counts, recent sticky notes from
-  every page, and quick-add buttons. Clicking a widget item jumps to
+  portfolio snapshot with category counts, and quick-add buttons. Clicking a widget item jumps to
   its page.
 - **Collapsible sidebar menu** — Main Page, College Applications, Internship
   Applications, and Financial Aid pages, with **My Portfolio** at the
