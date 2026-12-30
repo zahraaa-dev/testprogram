@@ -1,4 +1,4 @@
-# Application HQ — Publishing Roadmap
+# #thegoatedwebsiteofalltime — Publishing Roadmap
 
 Goal: turn the current tester into a published application where students can
 **create an account, sign in, and have their progress saved and synced**
@@ -50,7 +50,7 @@ database), plus new sign-in screens.
 
 ## Phase 0 — Decide the basics
 
-- [ ] Pick a name for the published app (Application HQ or something new)
+- [ ] Pick a name for the published app (#thegoatedwebsiteofalltime or something new)
       and check the domain name is available.
 - [ ] Decide who it is for first: e.g. students at one school, Kindred
       Project students, or anyone. This affects privacy duties (Phase 5).
