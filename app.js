@@ -181,7 +181,7 @@ function deadlineInfo(deadline) {
   if (days < 0) return { text: `⏰ ${pretty} (${-days}d overdue)`, cls: "overdue", days };
   if (days === 0) return { text: `⏰ Due today (${pretty})`, cls: "soon", days };
   if (days <= 14) return { text: `⏰ ${pretty} (${days}d left)`, cls: "soon", days };
-  return { text: `📅 ${pretty} (${days}d left)`, cls: "", days };
+  return { text: `${pretty} (${days}d left)`, cls: "", days };
 }
 
 function checklistProgress(entry) {
@@ -242,13 +242,12 @@ function renderDashboard() {
 
 /* ---------- main page widgets ---------- */
 
-const SECTION_ICONS = { college: "🎓", internship: "💼", aid: "💰", portfolio: "🌟", home: "🏠" };
 
-function widgetShell(title, icon, body, gotoSection) {
+function widgetShell(title, body, gotoSection) {
   return `
   <article class="widget">
     <div class="widget-head">
-      <h2><span aria-hidden="true">${icon}</span> ${title}</h2>
+      <h2>${title}</h2>
       ${gotoSection ? `<button class="btn btn-small btn-ghost" type="button" data-goto="${gotoSection}">Open page →</button>` : ""}
     </div>
     ${body}
@@ -281,7 +280,7 @@ function sectionWidget(section) {
     ${entries.length > 3 ? `<p class="widget-more">+ ${entries.length - 3} more on the page</p>` : ""}`
     : `<p class="widget-empty">Nothing here yet.</p>
        <button class="btn btn-small" type="button" data-quick-add="${section}">${cfg.addLabel}</button>`;
-  return widgetShell(cfg.label, SECTION_ICONS[section], body, section);
+  return widgetShell(cfg.label, body, section);
 }
 
 function renderHome() {
@@ -298,7 +297,6 @@ function renderHome() {
   const deadlinesBody = dated.length ? `
     <ul class="mini-list">${dated.map(({ section, entry, info }) => `
       <li><button class="mini-row" type="button" data-goto="${section}">
-        <span aria-hidden="true">${SECTION_ICONS[section]}</span>
         <span class="mini-name">${escapeHtml(entry.name)}</span>
         <span class="deadline ${info.cls}">${info.text}</span>
       </button></li>`).join("")}</ul>`
@@ -311,7 +309,7 @@ function renderHome() {
     const pct = items.length ? Math.round((done / items.length) * 100) : 0;
     return `
       <div class="widget-progress">
-        <span>${SECTION_ICONS[k]} ${SECTIONS[k].label}</span>
+        <span>${SECTIONS[k].label}</span>
         <span>${items.length ? `${done}/${items.length} (${pct}%)` : "no items"}</span>
       </div>
       <div class="progress"><div style="width:${pct}%"></div></div>`;
@@ -335,7 +333,7 @@ function renderHome() {
     <div class="quick-add">
       ${[...appSections, "portfolio"].map((k) => `
         <button class="btn" type="button" data-quick-add="${k}">
-          ${SECTION_ICONS[k]} ${SECTIONS[k].addLabel.replace("+ ", "")}
+          ${SECTIONS[k].addLabel.replace("+ ", "")}
         </button>`).join("")}
     </div>
     ${all.length === 0 && portfolio.length === 0 ? `
@@ -343,13 +341,13 @@ function renderHome() {
       to see the widgets filled in.</p>` : ""}`;
 
   document.getElementById("homeWidgets").innerHTML = [
-    widgetShell("Upcoming deadlines", "⏰", deadlinesBody),
+    widgetShell("Upcoming deadlines", deadlinesBody),
     sectionWidget("college"),
     sectionWidget("internship"),
     sectionWidget("aid"),
-    widgetShell("Checklist progress", "✅", progressRows),
-    widgetShell("My Portfolio", "🌟", portfolioBody, "portfolio"),
-    widgetShell("Quick add", "✏️", quickBody),
+    widgetShell("Checklist progress", progressRows),
+    widgetShell("My Portfolio", portfolioBody, "portfolio"),
+    widgetShell("Quick add", quickBody),
   ].join("");
 
   document.getElementById("homeSampleBtn")?.addEventListener("click", loadSampleData);
@@ -416,14 +414,14 @@ function entryHtml(entry) {
         ${entry.detail ? `<p class="detail">${escapeHtml(entry.detail)}</p>` : ""}
       </div>
       <div class="entry-actions">
-        <button class="icon-btn" data-action="edit-entry" data-entry="${entry.id}" title="Edit" type="button">✏️</button>
-        <button class="icon-btn" data-action="delete-entry" data-entry="${entry.id}" title="Delete" type="button">🗑️</button>
+        <button class="icon-btn" data-action="edit-entry" data-entry="${entry.id}" title="Edit" type="button">Edit</button>
+        <button class="icon-btn" data-action="delete-entry" data-entry="${entry.id}" title="Delete" type="button">Delete</button>
       </div>
     </div>
     <div class="meta">
       <span class="badge">${escapeHtml(entry.status)}</span>
       ${info ? `<span class="deadline ${info.cls}">${info.text}</span>` : ""}
-      ${plainDate ? `<span class="deadline">📅 ${plainDate}</span>` : ""}
+      ${plainDate ? `<span class="deadline">${plainDate}</span>` : ""}
       ${entry.link ? `<a href="${escapeHtml(entry.link)}" target="_blank" rel="noopener">Open link ↗</a>` : ""}
     </div>
     ${entry.notes ? `<p class="notes-text">${escapeHtml(entry.notes)}</p>` : ""}
@@ -452,7 +450,7 @@ function renderNotes() {
       <textarea data-note="${note.id}" placeholder="Write a note…" aria-label="Sticky note">${escapeHtml(note.text)}</textarea>
       <div class="sticky-tools">
         <button class="icon-btn" data-action="color-note" data-note="${note.id}"
-                title="Pick a color" aria-expanded="${pickerOpen}" type="button">🎨</button>
+                title="Pick a color" aria-expanded="${pickerOpen}" type="button">Color</button>
         <button class="icon-btn" data-action="delete-note" data-note="${note.id}" title="Delete note" type="button">✕</button>
       </div>
       ${pickerOpen ? `
