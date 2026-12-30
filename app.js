@@ -400,8 +400,10 @@ function entryHtml(entry) {
   const progress = checklistProgress(entry);
   const checklist = entry.checklist.map((item) => `
     <li class="${item.done ? "done" : ""}">
-      <input type="checkbox" data-action="toggle-item" data-entry="${entry.id}" data-item="${item.id}" ${item.done ? "checked" : ""} />
-      <span>${escapeHtml(item.text)}</span>
+      <label class="checklist-label">
+        <input type="checkbox" data-action="toggle-item" data-entry="${entry.id}" data-item="${item.id}" ${item.done ? "checked" : ""} />
+        <span>${escapeHtml(item.text)}</span>
+      </label>
       <button class="icon-btn" data-action="delete-item" data-entry="${entry.id}" data-item="${item.id}" title="Remove item" type="button">✕</button>
     </li>`).join("");
 
@@ -670,6 +672,10 @@ form.addEventListener("submit", (event) => {
 document.addEventListener("click", (event) => {
   const btn = event.target.closest("[data-action]");
   if (!btn) return;
+  // Checklist checkboxes are handled by the change listener below.
+  // Re-rendering here would rebuild the list before the toggle is saved,
+  // making premade checklist items impossible to check off.
+  if (btn.dataset.action === "toggle-item") return;
   const { action, entry: entryId, item: itemId, note: noteId } = btn.dataset;
   const entries = state.entries[currentSection];
   const entry = entries.find((e) => e.id === entryId);

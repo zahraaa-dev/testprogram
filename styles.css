@@ -665,3 +665,35 @@ dialog::before {
 /* Sleek text actions in place of icon buttons */
 .icon-btn { font-size: 0.85rem; padding: 3px 8px; }
 .entry-actions { display: flex; gap: 4px; }
+
+
+/* Checklist rows: label wraps box + text so either can be clicked */
+.checklist-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  cursor: pointer;
+}
+.checklist input[type="checkbox"] { cursor: pointer; accent-color: var(--accent); }
+
+/* ---------- subtle load-in animation for widgets ---------- */
+@keyframes widget-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.widget, .stat {
+  animation: widget-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.widgets .widget:nth-child(2) { animation-delay: 40ms; }
+.widgets .widget:nth-child(3) { animation-delay: 80ms; }
+.widgets .widget:nth-child(4) { animation-delay: 120ms; }
+.widgets .widget:nth-child(5) { animation-delay: 160ms; }
+.widgets .widget:nth-child(6) { animation-delay: 200ms; }
+.widgets .widget:nth-child(7) { animation-delay: 240ms; }
+.dashboard .stat:nth-child(2) { animation-delay: 40ms; }
+.dashboard .stat:nth-child(3) { animation-delay: 80ms; }
+.dashboard .stat:nth-child(4) { animation-delay: 120ms; }
+@media (prefers-reduced-motion: reduce) {
+  .widget, .stat { animation: none; }
+}
