@@ -140,6 +140,8 @@ const STRINGS = {
     noDeadlines: "No deadlines yet — add an application with a deadline and it will show up here.",
     checklistProgress: "Checklist progress", noItems: "no items",
     achievements: "achievements documented",
+    portfolioFeatureHint: "Your projects, research, extracurriculars, and past internships — documented and ready for every application.",
+    latestAchievements: "Latest achievements",
     noAchievements: "No achievements documented yet — projects, papers, extracurriculars, and past internships belong here.",
     quickAdd: "Quick add", newHere: "New here?", sampleHint: "to see the widgets filled in.",
     noMatch: "No applications match your search/filter.",
@@ -213,6 +215,8 @@ const STRINGS = {
     noDeadlines: "Todavía no hay fechas límite: agrega una solicitud con fecha y aparecerá aquí.",
     checklistProgress: "Progreso de las listas", noItems: "sin tareas",
     achievements: "logros documentados",
+    portfolioFeatureHint: "Tus proyectos, investigaciones, actividades extracurriculares y prácticas anteriores, documentados y listos para cada solicitud.",
+    latestAchievements: "Logros recientes",
     noAchievements: "Todavía no hay logros documentados: aquí van proyectos, trabajos, actividades extracurriculares y prácticas anteriores.",
     quickAdd: "Agregar rápido", newHere: "¿Primera vez aquí?", sampleHint: "para ver los widgets llenos.",
     noMatch: "Ninguna solicitud coincide con tu búsqueda o filtro.",
@@ -492,9 +496,9 @@ function renderDashboard() {
 /* ---------- main page widgets ---------- */
 
 
-function widgetShell(title, body, gotoSection) {
+function widgetShell(title, body, gotoSection, extraClass = "") {
   return `
-  <article class="widget">
+  <article class="widget ${extraClass}">
     <div class="widget-head">
       <h2>${title}</h2>
       ${gotoSection ? `<button class="btn btn-small btn-ghost" type="button" data-goto="${gotoSection}">${t("openPage")}</button>` : ""}
@@ -569,13 +573,43 @@ function renderHome() {
     .sort((a, b) => (b.deadline || "").localeCompare(a.deadline || ""));
   const categories = {};
   for (const item of portfolio) categories[item.status] = (categories[item.status] ?? 0) + 1;
-  const portfolioBody = portfolio.length ? `
-    <p class="widget-stat"><strong>${portfolio.length}</strong> ${t("achievements")}</p>
-    <p class="widget-chips">${Object.entries(categories)
-      .map(([c, n]) => `<span class="badge">${escapeHtml(statusText(c))} · ${n}</span>`).join(" ")}</p>
-    <ul class="mini-list">${portfolio.slice(0, 3).map((e) => miniEntryRow("portfolio", e)).join("")}</ul>`
-    : `<p class="widget-empty">${t("noAchievements")}</p>
-       <button class="btn btn-small" type="button" data-quick-add="portfolio">${sectionText("portfolio", "addLabel")}</button>`;
+  // Portfolio is the Main Page's featured widget: full width, first,
+  // with the latest achievements shown as photo cards.
+  const portfolioCards = portfolio.slice(0, 4).map((e) => {
+    const date = e.deadline
+      ? new Date(e.deadline + "T00:00:00").toLocaleDateString(lang === "es" ? "es" : "en",
+          { month: "short", year: "numeric" })
+      : "";
+    return `
+      <li><button class="portfolio-card" type="button" data-goto="portfolio">
+        ${e.image
+          ? `<img class="portfolio-card-photo" src="${e.image}" alt="${escapeHtml(t("photoFor", { name: e.name }))}" />`
+          : `<span class="portfolio-card-photo portfolio-card-placeholder" aria-hidden="true">${escapeHtml((e.name.trim()[0] ?? "★").toUpperCase())}</span>`}
+        <span class="portfolio-card-name">${escapeHtml(e.name)}</span>
+        <span class="portfolio-card-meta">
+          <span class="badge">${escapeHtml(statusText(e.status))}</span>
+          ${date ? `<span>${date}</span>` : ""}
+        </span>
+        ${e.detail ? `<span class="portfolio-card-detail">${escapeHtml(e.detail)}</span>` : ""}
+      </button></li>`;
+  }).join("");
+  const portfolioBody = `
+    <div class="portfolio-feature">
+      <div class="portfolio-feature-summary">
+        <p class="portfolio-feature-count"><strong>${portfolio.length}</strong> ${t("achievements")}</p>
+        <p class="portfolio-feature-hint">${t("portfolioFeatureHint")}</p>
+        ${portfolio.length ? `<p class="widget-chips">${Object.entries(categories)
+          .map(([c, n]) => `<span class="badge">${escapeHtml(statusText(c))} · ${n}</span>`).join(" ")}</p>` : ""}
+        <button class="btn btn-primary" type="button" data-quick-add="portfolio">${sectionText("portfolio", "addLabel")}</button>
+      </div>
+      <div class="portfolio-feature-latest">
+        ${portfolio.length ? `
+          <p class="portfolio-feature-latest-title">${t("latestAchievements")}</p>
+          <ul class="portfolio-cards">${portfolioCards}</ul>
+          ${portfolio.length > 4 ? `<p class="widget-more">${t("moreOnPage", { n: portfolio.length - 4 })}</p>` : ""}`
+        : `<p class="widget-empty">${t("noAchievements")}</p>`}
+      </div>
+    </div>`;
 
   // Quick add
   const quickBody = `
@@ -590,12 +624,12 @@ function renderHome() {
       ${t("sampleHint")}</p>` : ""}`;
 
   document.getElementById("homeWidgets").innerHTML = [
+    widgetShell(sectionText("portfolio", "label"), portfolioBody, "portfolio", "widget-featured"),
     widgetShell(t("upcomingDeadlines"), deadlinesBody),
     sectionWidget("college"),
     sectionWidget("internship"),
     sectionWidget("aid"),
     widgetShell(t("checklistProgress"), progressRows),
-    widgetShell(sectionText("portfolio", "label"), portfolioBody, "portfolio"),
     widgetShell(t("quickAdd"), quickBody),
   ].join("");
 

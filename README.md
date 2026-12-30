@@ -20,11 +20,13 @@ notebook dashed lines under checklist items, a sketched checkbox with
 a scribbled check, a wavy blue strikethrough on finished items, and a
 hatched progress bar.
 
-- **Main Page** — the landing page condenses everything into widgets:
-  upcoming deadlines across all sections, a summary card per page
-  (college / internship / financial aid), checklist progress, a
-  portfolio snapshot with category counts, and quick-add buttons. Clicking a widget item jumps to
-  its page.
+- **Main Page** — **My Portfolio** is the main feature: a large
+  full-width widget at the top with your achievement count, category
+  counts, an add button, and your latest achievements as photo cards.
+  Below it, condensed widgets show upcoming deadlines across all
+  sections, a summary card per page (college / internship / financial
+  aid), checklist progress, and quick-add buttons. Clicking a widget
+  item jumps to its page.
 - **Collapsible sidebar menu** — Main Page, College Applications, Internship
   Applications, and Financial Aid pages, with **My Portfolio** at the
   bottom. Click the ◀/▶ button to collapse the menu to an icon rail
