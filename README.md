@@ -11,7 +11,19 @@ A basic program that acts as a personal database for:
 
 ## Features
 
-- **Collapsible sidebar menu** — College Applications, Internship
+Decorated like The Kindred Project test site: paper-white and warm-paper
+backgrounds with a dotted texture, Kindred blue (#79a7d8) with offset
+shadows and tape details, dashed rules, Instrument Serif headings,
+Caveat handwritten accents, IBM Plex Mono labels, and DejaVu Serif body
+text.
+
+- **Main Page** — the landing page condenses everything into widgets:
+  upcoming deadlines across all sections, a summary card per page
+  (college / internship / financial aid), checklist progress, a
+  portfolio snapshot with category counts, recent sticky notes from
+  every page, and quick-add buttons. Clicking a widget item jumps to
+  its page.
+- **Collapsible sidebar menu** — Main Page, College Applications, Internship
   Applications, and Financial Aid pages, with **My Portfolio** at the
   bottom. Click the ◀/▶ button to collapse the menu to an icon rail
   (your preference is remembered). Each page is its own database, with
