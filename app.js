@@ -507,46 +507,18 @@ function widgetShell(title, body, gotoSection, extraClass = "") {
   </article>`;
 }
 
-function miniEntryRow(section, entry) {
-  const info = section === "portfolio" ? null : deadlineInfo(entry.deadline);
-  return `
-    <li>
-      <button class="mini-row" type="button" data-goto="${section}">
-        <span class="mini-name">${escapeHtml(entry.name)}</span>
-        <span class="badge">${escapeHtml(statusText(entry.status))}</span>
-        ${info ? `<span class="deadline ${info.cls}">${info.text}</span>` : ""}
-      </button>
-    </li>`;
-}
-
-function sectionWidget(section) {
-  const cfg = SECTIONS[section];
-  const entries = state.entries[section];
-  const sorted = [...entries].sort((a, b) =>
-    (a.deadline || "9999").localeCompare(b.deadline || "9999"));
-  const items = entries.flatMap((e) => e.checklist);
-  const done = items.filter((i) => i.done).length;
-  const body = entries.length ? `
-    <p class="widget-stat"><strong>${entries.length}</strong> ${t("tracked")}
-      ${items.length ? `· ${t("checklistDone", { done, total: items.length })}` : ""}</p>
-    <ul class="mini-list">${sorted.slice(0, 3).map((e) => miniEntryRow(section, e)).join("")}</ul>
-    ${entries.length > 3 ? `<p class="widget-more">${t("moreOnPage", { n: entries.length - 3 })}</p>` : ""}`
-    : `<p class="widget-empty">${t("nothingYet")}</p>
-       <button class="btn btn-small" type="button" data-quick-add="${section}">${sectionText(section, "addLabel")}</button>`;
-  return widgetShell(sectionText(section, "label"), body, section);
-}
 
 function renderHome() {
   const appSections = ["college", "internship", "aid"];
   const all = appSections.flatMap((k) =>
     state.entries[k].map((entry) => ({ section: k, entry })));
 
-  // Upcoming deadlines (overdue first, then soonest)
+  // Next deadlines (overdue first, then soonest)
   const dated = all
     .map((x) => ({ ...x, info: deadlineInfo(x.entry.deadline) }))
     .filter((x) => x.info)
     .sort((a, b) => a.info.days - b.info.days)
-    .slice(0, 5);
+    .slice(0, 3);
   const deadlinesBody = dated.length ? `
     <ul class="mini-list">${dated.map(({ section, entry, info }) => `
       <li><button class="mini-row" type="button" data-goto="${section}">
@@ -554,6 +526,15 @@ function renderHome() {
         <span class="deadline ${info.cls}">${info.text}</span>
       </button></li>`).join("")}</ul>`
     : `<p class="widget-empty">${t("noDeadlines")}</p>`;
+
+  // Applications tracked: total + per-section counts
+  const trackedBody = `
+    <p class="widget-stat"><strong>${all.length}</strong> ${t("tracked")}</p>
+    <ul class="mini-list">${appSections.map((k) => `
+      <li><button class="mini-row" type="button" data-goto="${k}">
+        <span class="mini-name">${sectionText(k, "label")}</span>
+        <span class="badge">${state.entries[k].length}</span>
+      </button></li>`).join("")}</ul>`;
 
   // Checklist progress per section
   const progressRows = appSections.map((k) => {
@@ -625,11 +606,9 @@ function renderHome() {
 
   document.getElementById("homeWidgets").innerHTML = [
     widgetShell(sectionText("portfolio", "label"), portfolioBody, "portfolio", "widget-featured"),
-    widgetShell(t("upcomingDeadlines"), deadlinesBody),
-    sectionWidget("college"),
-    sectionWidget("internship"),
-    sectionWidget("aid"),
+    widgetShell(t("nextDeadline"), deadlinesBody),
     widgetShell(t("checklistProgress"), progressRows),
+    widgetShell(t("statTracked"), trackedBody),
     widgetShell(t("quickAdd"), quickBody),
   ].join("");
 
@@ -804,7 +783,7 @@ function setSection(section) {
   document.title = `${sectionText(section, "label")} — #thegoatedwebsiteofalltime`;
   const isHome = section === "home";
   document.getElementById("homeView").hidden = !isHome;
-  document.getElementById("dashboard").hidden = !isHome;
+  document.getElementById("dashboard").hidden = true;
   document.getElementById("toolbar").hidden = isHome;
   document.getElementById("entriesSection").hidden = isHome;
   els.addEntryBtn.textContent = sectionText(section, "addLabel") ?? "";

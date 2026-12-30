@@ -1121,7 +1121,7 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: default; transform: non
 .widget-featured {
   grid-column: 1 / -1;
   padding: 26px 28px;
-  border: 2px solid var(--scribble);
+  border: none;
   border-radius: var(--scribble-radius);
   background:
     radial-gradient(circle, rgb(121 167 216 / 0.16) 1.2px, transparent 1.3px) 0 0 / 22px 22px,

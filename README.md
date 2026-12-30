@@ -21,11 +21,11 @@ a scribbled check, a wavy blue strikethrough on finished items, and a
 hatched progress bar.
 
 - **Main Page** — **My Portfolio** is the main feature: a large
-  full-width widget at the top with your achievement count, category
-  counts, an add button, and your latest achievements as photo cards.
-  Below it, condensed widgets show upcoming deadlines across all
-  sections, a summary card per page (college / internship / financial
-  aid), checklist progress, and quick-add buttons. Clicking a widget
+  full-width widget at the top (blue gradient, no border) with your
+  achievement count, category counts, an add button, and your latest
+  achievements as photo cards. Under it are the only other widgets:
+  **Next deadline**, **Checklist progress**, **Applications tracked**
+  (total plus per-section counts), and **Quick add**. Clicking a widget
   item jumps to its page.
 - **Collapsible sidebar menu** — Main Page, College Applications, Internship
   Applications, and Financial Aid pages, with **My Portfolio** at the
