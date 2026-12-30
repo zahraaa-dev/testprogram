@@ -8,7 +8,7 @@
 const SECTIONS = {
   home: {
     label: "Main Page",
-    subtitle: "Everything at a glance — deadlines, applications, checklists, portfolio, and notes, condensed into widgets.",
+    subtitle: "Everything at a glance — deadlines, applications, checklists, and portfolio, condensed into widgets.",
     kicker: "Welcome back",
     notesHint: "General sticky notes — anything that doesn't belong to one page.",
     statuses: [],
@@ -330,19 +330,6 @@ function renderHome() {
     : `<p class="widget-empty">No achievements documented yet — projects, papers, extracurriculars, and past internships belong here.</p>
        <button class="btn btn-small" type="button" data-quick-add="portfolio">+ Add portfolio item</button>`;
 
-  // Sticky notes across all pages
-  const allNotes = Object.entries(state.notes).flatMap(([section, notes]) =>
-    notes.map((note) => ({ section, note })));
-  const notesBody = allNotes.length ? `
-    <p class="widget-stat"><strong>${allNotes.length}</strong> notes across all pages</p>
-    <div class="mini-notes">${allNotes.slice(0, 4).map(({ section, note }) => `
-      <button class="mini-note" type="button" data-open-notes="${section}"
-              style="background:${noteColorValue(note)};color:${noteTextColor(noteColorValue(note))}">
-        <span>${escapeHtml(note.text || "(empty note)")}</span>
-        <small>${SECTION_ICONS[section]} ${SECTIONS[section].label}</small>
-      </button>`).join("")}</div>`
-    : `<p class="widget-empty">No sticky notes yet. Open the 📌 tab on the right to add one.</p>`;
-
   // Quick add
   const quickBody = `
     <div class="quick-add">
@@ -362,7 +349,6 @@ function renderHome() {
     sectionWidget("aid"),
     widgetShell("Checklist progress", "✅", progressRows),
     widgetShell("My Portfolio", "🌟", portfolioBody, "portfolio"),
-    widgetShell("Sticky notes", "📌", notesBody),
     widgetShell("Quick add", "✏️", quickBody),
   ].join("");
 
@@ -522,8 +508,6 @@ document.getElementById("homeView").addEventListener("click", (event) => {
   if (goto) { setSection(goto.dataset.goto); return; }
   const quick = event.target.closest("[data-quick-add]");
   if (quick) { setSection(quick.dataset.quickAdd); openEntryDialog(null); return; }
-  const notes = event.target.closest("[data-open-notes]");
-  if (notes) { setSection(notes.dataset.openNotes); setNotesOpen(true); }
 });
 
 /* ---------- collapsible sidebar ---------- */
