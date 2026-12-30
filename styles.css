@@ -862,7 +862,8 @@ dialog::before {
    border-radius), hatched blue fills, dashed notebook lines.
    Still no black borders and no bold text. */
 :root {
-  --scribble: #2d5c8f;        /* blue ink */
+  --scribble: #4a7fb5;        /* lighter blue for borders */
+  --scribble-ink: #2d5c8f;    /* deeper blue ink for text + fills */
   --scribble-light: #79a7d8;  /* Kindred blue */
   --scribble-soft: #e4eef9;   /* pale blue wash */
   --scribble-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
@@ -893,7 +894,7 @@ dialog::before {
 .btn-primary {
   background:
     repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.14) 0 3px, transparent 3px 7px),
-    var(--scribble);
+    var(--scribble-ink);
   border-color: var(--scribble);
   color: #fff;
 }
@@ -936,7 +937,7 @@ dialog::before {
 .nav-item.active {
   background:
     repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.14) 0 3px, transparent 3px 7px),
-    var(--scribble);
+    var(--scribble-ink);
   border-color: var(--scribble);
   color: #fff;
   box-shadow: 2px 3px 0 rgb(121 167 216 / 0.5);
@@ -966,7 +967,7 @@ dialog::before {
 .lang-option.active {
   background:
     repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.14) 0 3px, transparent 3px 7px),
-    var(--scribble);
+    var(--scribble-ink);
   border-color: var(--scribble);
   color: #fff;
 }
@@ -1093,3 +1094,37 @@ input[type="checkbox"]:disabled { opacity: 0.45; cursor: default; transform: non
   border-radius: var(--scribble-radius-alt);
 }
 .common-app-list li:nth-child(even) { border-radius: var(--scribble-radius); }
+
+/* scribble tweak: lighter blue borders, opaque button fills */
+.btn { background: #ffffff; color: var(--scribble-ink); }
+.btn:hover { background: var(--scribble-soft); }
+.btn-primary { color: #ffffff; }
+.btn-ghost { background: #ffffff; color: var(--scribble-ink); }
+.icon-btn { background: #ffffff; color: var(--scribble-ink); }
+.icon-btn:hover { background: var(--scribble-soft); }
+.nav-item { background: #ffffff; color: var(--ink); }
+.nav-item:hover { background: var(--scribble-soft); }
+.nav-item.active { color: #ffffff; }
+.nav-count { color: var(--scribble-ink); }
+.sidebar-toggle { background: #ffffff; color: var(--scribble-ink); }
+.lang-toggle { background: #ffffff; }
+.lang-option { background: #ffffff; color: var(--scribble-ink); }
+.lang-option:hover { background: var(--scribble-soft); }
+.lang-option.active { color: #ffffff; }
+.notes-tab { background: var(--tape); }
+.mini-row { background: #ffffff; }
+.badge { color: var(--scribble-ink); }
+.progress-label { color: var(--scribble-ink); }
+/* primary / active fills stay opaque deep blue (after the opaque-white rules above) */
+.btn-primary, .nav-item.active, .lang-option.active {
+  background:
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.14) 0 3px, transparent 3px 7px),
+    var(--scribble-ink);
+  color: #ffffff;
+}
+.btn-primary:hover {
+  background:
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.2) 0 3px, transparent 3px 7px),
+    var(--scribble);
+  color: #ffffff;
+}
